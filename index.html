@@ -1,203 +1,60 @@
 <!DOCTYPE html>
 <html lang="uz">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Yo'l-Yo'lakay 🚖</title>
-    <script src="https://telegram.org"></script>
-    <style>
-        body {
-            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-            background-color: #f4f6f9;
-            margin: 0;
-            padding: 15px;
-            color: #1c1e21;
-        }
-        .header {
-            background: linear-gradient(135deg, #ffcc00, #ff9900);
-            padding: 18px;
-            border-radius: 16px;
-            text-align: center;
-            color: #000;
-            font-weight: bold;
-            font-size: 20px;
-            box-shadow: 0 4px 12px rgba(255, 153, 0, 0.3);
-            margin-bottom: 15px;
-        }
-        .tabs {
-            display: flex;
-            gap: 10px;
-            margin-bottom: 15px;
-        }
-        .tab-btn {
-            flex: 1;
-            padding: 14px;
-            border: none;
-            border-radius: 12px;
-            font-size: 16px;
-            font-weight: bold;
-            cursor: pointer;
-            transition: 0.2s;
-        }
-        .tab-passenger { background-color: #28a745; color: white; }
-        .tab-driver { background-color: #007bff; color: white; }
-        .tab-inactive { background-color: #e0e4e8; color: #555; }
-        
-        .card {
-            background: white;
-            padding: 16px;
-            border-radius: 16px;
-            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
-            margin-bottom: 15px;
-        }
-        label {
-            display: block;
-            font-weight: 600;
-            margin-bottom: 6px;
-            font-size: 14px;
-            color: #444;
-        }
-        select, input {
-            width: 100%;
-            padding: 12px;
-            border: 2px solid #e1e4e8;
-            border-radius: 10px;
-            font-size: 16px;
-            margin-bottom: 12px;
-            box-sizing: border-box;
-        }
-        .btn-order {
-            width: 100%;
-            padding: 16px;
-            background: linear-gradient(135deg, #28a745, #20c997);
-            color: white;
-            border: none;
-            border-radius: 14px;
-            font-size: 18px;
-            font-weight: bold;
-            cursor: pointer;
-            box-shadow: 0 4px 12px rgba(40, 167, 69, 0.3);
-        }
-        .order-item {
-            background: #fff;
-            border-left: 6px solid #ff9900;
-            padding: 14px;
-            border-radius: 12px;
-            margin-bottom: 12px;
-            box-shadow: 0 2px 8px rgba(0,0,0,0.06);
-        }
-        .btn-accept {
-            width: 100%;
-            padding: 12px;
-            background: #007bff;
-            color: white;
-            border: none;
-            border-radius: 10px;
-            font-size: 16px;
-            font-weight: bold;
-            margin-top: 8px;
-        }
-        .hidden { display: none; }
-    </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Yo'l-Yo'lakay | Arzon Hamroh</title>
+<script src="https://telegram.org"></script>
+<style>
+:root{--bg:#0b1120;--card:#161f33;--pri:#00aff5;--grn:#10b981;--amb:#f59e0b;--txt:#f8fafc;--mut:#94a3b8;--brd:rgba(255,255,255,.08)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;background:var(--bg);color:var(--txt);margin:0;padding:14px 14px 45px}
+.hdr{background:linear-gradient(135deg,#0284c7,#00aff5);padding:16px;border-radius:20px;display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
+.hdr h1{margin:0;font-size:19px;font-weight:800;color:#fff}.hdr p{margin:3px 0 0;font-size:12px;color:#e0f2fe}
+.dot{background:rgba(16,185,129,.25);border:1px solid #34d399;padding:5px 10px;border-radius:12px;font-size:11px;font-weight:800;color:#fff}
+.tabs{display:flex;background:var(--card);padding:5px;border-radius:16px;margin-bottom:14px;border:1px solid var(--brd)}
+.tbtn{flex:1;padding:12px;border:none;border-radius:12px;font-size:14px;font-weight:700;cursor:pointer;color:var(--mut);background:0 0}
+.tbtn.act{background:var(--pri);color:#fff}.tbtn.actp{background:var(--amb);color:#000}
+.box,.card{background:var(--card);padding:15px;border-radius:18px;margin-bottom:14px;border:1px solid var(--brd)}
+select,input{width:100%;background:#0b1120;border:1.5px solid #2d3b55;color:#fff;padding:12px;border-radius:12px;font-size:14px;font-weight:600;outline:0;margin-bottom:10px}
+.top{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:10px}
+.tl{position:relative;padding-left:20px}.tl::before{content:'';position:absolute;left:5px;top:6px;bottom:6px;width:2px;background:#334155}
+.pt{position:relative;margin-bottom:10px}.pt::before{content:'';position:absolute;left:-19px;top:4px;width:10px;height:10px;border-radius:50%;background:var(--pri)}
+.pt.d::before{background:var(--grn)}.ct{font-size:15px;font-weight:800}.sb{font-size:12px;color:var(--mut)}
+.pr{text-align:right;font-size:17px;font-weight:800;color:#34d399}.un{font-size:11px;color:var(--mut);font-weight:400}
+.bar{display:flex;justify-content:space-between;align-items:center;border-top:1px solid var(--brd);padding-top:12px;margin-top:10px}
+.di{display:flex;align-items:center;gap:10px}.av{width:38px;height:38px;border-radius:50%;background:linear-gradient(135deg,#3b82f6,#8b5cf6);display:flex;align-items:center;justify-content:center;font-weight:800}
+.sts{background:rgba(16,185,129,.15);color:#34d399;padding:5px 10px;border-radius:10px;font-size:12px;font-weight:700}
+.tag{display:inline-block;background:rgba(0,175,245,.15);color:#38bdf8;padding:3px 8px;border-radius:6px;font-size:11px;font-weight:700;margin-bottom:8px}
+.b1{width:100%;padding:13px;border:none;border-radius:13px;font-size:14px;font-weight:800;background:linear-gradient(135deg,#00aff5,#0284c7);color:#fff;margin-top:12px;cursor:pointer}
+.b2{width:100%;padding:15px;border:none;border-radius:14px;font-size:15px;font-weight:800;background:linear-gradient(135deg,#f59e0b,#d97706);color:#000;cursor:pointer}
+label{display:block;font-size:12px;color:var(--mut);margin-bottom:5px;font-weight:600}.emp{text-align:center;color:var(--mut);padding:30px 10px;font-size:14px}.hid{display:none}
+</style>
 </head>
 <body>
-
-    <div class="header">🚖 Yo'l-Yo'lakay | Vodiy - Toshkent</div>
-
-    <div class="tabs">
-        <button id="btnPass" class="tab-btn tab-passenger" onclick="switchTab('passenger')">🙋‍♂️ Yo'lovchiman</button>
-        <button id="btnDriv" class="tab-btn tab-inactive" onclick="switchTab('driver')">🚘 Haydovchiman</button>
-    </div>
-
-    <!-- YO'LOVCHI OYNASI -->
-    <div id="passengerView" class="card">
-        <label>📍 Qayerdan ketasiz?</label>
-        <select id="fromCity">
-            <option>Farg'ona</option>
-            <option>Marg'ilon</option>
-            <option>Qo'qon</option>
-            <option>Andijon</option>
-            <option>Namangan</option>
-            <option>Toshkent</option>
-        </select>
-
-        <label>🏁 Qayerga borasiz?</label>
-        <select id="toCity">
-            <option>Toshkent</option>
-            <option>Farg'ona</option>
-            <option>Marg'ilon</option>
-            <option>Qo'qon</option>
-            <option>Andijon</option>
-            <option>Namangan</option>
-        </select>
-
-        <label>👥 Yo'lovchi soni yoki pochta</label>
-        <select id="passengers">
-            <option>1 kishi</option>
-            <option>2 kishi</option>
-            <option>3 kishi</option>
-            <option>4 kishi (Salon)</option>
-            <option>📦 Pochta bor</option>
-        </select>
-
-        <label>💰 Taklif narxingiz (so'm)</label>
-        <input type="number" id="price" placeholder="Masalan: 120000">
-
-        <label>📞 Telefon raqamingiz</label>
-        <input type="tel" id="phone" placeholder="+998 90 123 45 67">
-
-        <button class="btn-order" onclick="sendOrder()">🚀 Taksi chaqirish</button>
-    </div>
-
-    <!-- HAYDOVCHI OYNASI -->
-    <div id="driverView" class="hidden">
-        <div class="order-item">
-            <b>📍 Marg'ilon ➔ Toshkent</b><br>
-            👥 2 kishi | 💰 <b>130 000 so'm</b><br>
-            🕒 Hozirgina joylandi
-            <button class="btn-accept" onclick="acceptOrder('+998901234567')">✅ Qabul qilish</button>
-        </div>
-        <div class="order-item">
-            <b>📍 Andijon ➔ Toshkent</b><br>
-            📦 Pochta bor | 💰 <b>70 000 so'm</b><br>
-            🕒 3 daqiqa oldin
-            <button class="btn-accept" onclick="acceptOrder('+998912345678')">✅ Qabul qilish</button>
-        </div>
-    </div>
-
-    <script>
-        let tg = window.Telegram.WebApp;
-        tg.expand();
-
-        function switchTab(role) {
-            if (role === 'passenger') {
-                document.getElementById('passengerView').classList.remove('hidden');
-                document.getElementById('driverView').classList.add('hidden');
-                document.getElementById('btnPass').className = 'tab-btn tab-passenger';
-                document.getElementById('btnDriv').className = 'tab-btn tab-inactive';
-            } else {
-                document.getElementById('passengerView').classList.add('hidden');
-                document.getElementById('driverView').classList.remove('hidden');
-                document.getElementById('btnPass').className = 'tab-btn tab-inactive';
-                document.getElementById('btnDriv').className = 'tab-btn tab-driver';
-            }
-        }
-
-        function sendOrder() {
-            let from = document.getElementById('fromCity').value;
-            let to = document.getElementById('toCity').value;
-            let price = document.getElementById('price').value;
-            let phone = document.getElementById('phone').value;
-            if(!price || !phone) {
-                alert("Iltimos, narx va telefon raqamingizni kiriting!");
-                return;
-            }
-            alert("✅ Buyurtmangiz haydovchilarga yuborildi! Tez orada bog'lanishadi.");
-        }
-
-        function acceptOrder(phone) {
-            alert("🎉 Buyurtma sizniki! Yo'lovchi raqami: " + phone);
-        }
-    </script>
+<div class="hdr"><div><h1>🤝 Yo'l-Yo'lakay</h1><p>Vodiy ⇄ Toshkent • Arzon hamroh</p></div><div class="dot">● JONLI BAZA</div></div>
+<div class="tabs"><button id="t1" class="tbtn act" onclick="tab('s')">🔍 Hamroh topish</button><button id="t2" class="tbtn" onclick="tab('o')">➕ E'lon berish</button></div>
+<div id="sV"><div class="box"><select id="flt" onchange="load()" style="margin:0"><option value="all">🌍 Barcha yo'nalishlar (Vodiy ⇄ Toshkent)</option><option value="Marg'ilon">📍 Marg'ilon ➔ Toshkent</option><option value="Farg'ona">📍 Farg'ona ➔ Toshkent</option><option value="Qo'qon">📍 Qo'qon ➔ Toshkent</option><option value="Andijon">📍 Andijon ➔ Toshkent</option><option value="Namangan">📍 Namangan ➔ Toshkent</option><option value="Toshkent">📍 Toshkent ➔ Vodiy</option></select></div><div id="lst"><div class="emp">⏳ Yuklanmoqda...</div></div></div>
+<div id="oV" class="hid"><div class="box">
+<label>👤 Kim sifatida e'lon berasiz?</label><select id="rl"><option value="Haydovchi">🚘 Haydovchiman (Bo'sh joyim bor)</option><option value="Yo'lovchi">🙋‍♂️ Yo'lovchiman (Hamroh izlayapman)</option></select>
+<label>🧑 Ismingiz</label><input id="nm" placeholder="Masalan: Boburxon">
+<label>🟢 Qayerdan?</label><select id="fc"><option>Marg'ilon</option><option>Farg'ona</option><option>Qo'qon</option><option>Andijon</option><option>Namangan</option><option>Toshkent</option></select>
+<label>🟡 Qayerga?</label><select id="tc"><option>Toshkent</option><option>Marg'ilon</option><option>Farg'ona</option><option>Qo'qon</option><option>Andijon</option><option>Namangan</option></select>
+<label>🕒 Ketish kuni va soati</label><input id="tm" placeholder="Masalan: Bugun soat 16:00 da">
+<label>🚘 Mashina rusumi / Izoh</label><input id="cr" placeholder="Masalan: Cobalt oq, konditsioner bor">
+<label>💺 Bo'sh joylar soni</label><select id="st"><option value="1">1 ta joy</option><option value="2">2 ta joy</option><option value="3" selected>3 ta joy</option><option value="4">4 ta joy (Salon)</option></select>
+<label>💰 1 kishi uchun narx (so'm)</label><input id="pr" type="number" placeholder="Masalan: 75000">
+<label>📞 Telefon raqamingiz</label><input id="ph" type="tel" placeholder="+998 90 123 45 67">
+<button id="pb" class="b2" onclick="add()">🚀 E'lonni jonli joylash</button>
+</div></div>
+<script>
+var U="https://firebasedatabase.app",tg=window.Telegram.WebApp;tg.expand();tg.setHeaderColor('#0b1120');
+function tab(m){document.getElementById('sV').classList.toggle('hid',m!=='s');document.getElementById('oV').classList.toggle('hid',m==='s');document.getElementById('t1').className=m==='s'?'tbtn act':'tbtn';document.getElementById('t2').className=m!=='s'?'tbtn actp':'tbtn';if(m==='s')load()}
+function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!==undefined)e.textContent=x;return e}
+function load(){var l=document.getElementById('lst'),f=document.getElementById('flt').value;fetch(U+".json").then(function(r){return r.json()}).then(function(d){l.innerHTML="";if(!d){l.appendChild(el('div','emp',"📭 Hozircha e'lonlar yo'q. Birinchi bo'lib '➕ E'lon berish' orqali joylang!"));return}var k=Object.keys(d).reverse(),cnt=0;k.forEach(function(id){var t=d[id];if(!t||t.seats<=0||(f!=='all'&&t.from!==f))return;cnt++;var c=el('div','card');c.appendChild(el('div','tag',t.role==="Haydovchi"?"🚘 Haydovchi":"🙋‍♂️ Yo'lovchi"));var tp=el('div','top'),tl=el('div','tl'),p1=el('div','pt');p1.appendChild(el('div','ct',t.from));p1.appendChild(el('div','sb',"🕒 "+t.time));tl.appendChild(p1);var p2=el('div','pt d');p2.appendChild(el('div','ct',t.to));p2.appendChild(el('div','sb',"🚘 "+(t.car||"Kelishiladi")));tl.appendChild(p2);var pr=el('div','pr',Number(t.price).toLocaleString());pr.appendChild(el('div','un',"so'm / 1 joy"));tp.appendChild(tl);tp.appendChild(pr);c.appendChild(tp);var br=el('div','bar'),di=el('div','di');di.appendChild(el('div','av',(t.name||"H")[0]));var dt=el('div');dt.appendChild(el('b','',t.name));dt.appendChild(el('div','sb',"📞 Tasdiqlangan"));di.appendChild(dt);br.appendChild(di);br.appendChild(el('div','sts',"💺 "+t.seats+" ta joy"));c.appendChild(br);var bt=el('button','b1',t.role==="Haydovchi"?"✅ 1 ta joy band qilish":"✅ Hamroh bo'lish");bt.onclick=function(){book(id,t.seats,t.name,t.phone)};c.appendChild(bt);l.appendChild(c)});if(cnt===0)l.appendChild(el('div','emp',"🔍 Bu yo'nalishda hozircha bo'sh mashina yo'q."))}).catch(function(){l.innerHTML="";l.appendChild(el('div','emp',"⚠️ Internetni tekshiring."))})}
+function add(){var n=document.getElementById('nm').value.trim(),tm=document.getElementById('tm').value.trim(),pr=document.getElementById('pr').value.trim(),ph=document.getElementById('ph').value.trim();if(!n||!tm||!pr||!ph){tg.showAlert("Iltimos, barcha maydonlarni to'ldiring!");return}var b=document.getElementById('pb');b.disabled=true;b.textContent="⏳ Joylanmoqda...";fetch(U+".json",{method:"POST",body:JSON.stringify({role:document.getElementById('rl').value,name:n,from:document.getElementById('fc').value,to:document.getElementById('tc').value,time:tm,car:document.getElementById('cr').value.trim(),seats:parseInt(document.getElementById('st').value),price:parseInt(pr),phone:ph})}).then(function(){b.disabled=false;b.textContent="🚀 E'lonni jonli joylash";tg.showAlert("✅ E'loningiz jonli bazaga qo'shildi!");tab('s')})}
+function book(id,s,n,ph){fetch(U+"/"+id+".json",{method:"PATCH",body:JSON.stringify({seats:s-1})}).then(function(){tg.showAlert("🎉 Joy band qilindi!\n\n👤 "+n+"\n📞 Telefon: "+ph);load()})}
+load();setInterval(load,7000);
+</script>
 </body>
 </html>
