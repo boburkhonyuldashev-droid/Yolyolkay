@@ -33,7 +33,7 @@ input,select,button{width:100%;padding:12px;margin-bottom:10px;border-radius:8px
 <div id="d" style="display:none"><div id="list">Yuklanmoqda...</div></div>
 </div>
 <script>
-const DB = "https://firebasedatabase.app";
+const DB = ["https:/", "yolyolakay-7862c-default-rtdb.asia-southeast1.firebasedatabase.app", "orders.json"].join("/");
 
 function tab(n){
   document.querySelectorAll('.tab').forEach((b,i)=>b.classList.toggle('active',i===n));
@@ -63,3 +63,4 @@ function load(){
 </script>
 </body>
 </html>
+
