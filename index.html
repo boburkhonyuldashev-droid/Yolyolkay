@@ -4,9 +4,6 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Yo'l-Yo'lakay</title>
-<script src="https://telegram.org"></script>
-<script src="https://gstatic.com"></script>
-<script src="https://gstatic.com"></script>
 <style>
 body{font-family:sans-serif;background:#f4f4f9;padding:15px}
 .box{background:#fff;padding:18px;border-radius:12px}
@@ -36,20 +33,33 @@ input,select,button{width:100%;padding:12px;margin-bottom:10px;border-radius:8px
 <div id="d" style="display:none"><div id="list">Yuklanmoqda...</div></div>
 </div>
 <script>
-try { window.Telegram.WebApp.expand(); } catch(e) {}
-firebase.initializeApp({databaseURL:"https://firebasedatabase.app"});
-const db=firebase.database();
+const DB = "https://firebasedatabase.app";
+
 function tab(n){
-document.querySelectorAll('.tab').forEach((b,i)=>b.classList.toggle('active',i===n));
-document.getElementById('p').style.display=n===0?'block':'none';
-document.getElementById('d').style.display=n===1?'block':'none';
+  document.querySelectorAll('.tab').forEach((b,i)=>b.classList.toggle('active',i===n));
+  document.getElementById('p').style.display=n===0?'block':'none';
+  document.getElementById('d').style.display=n===1?'block':'none';
+  if(n===1) load();
 }
+
 function send(){
-const f=document.getElementById('f').value.trim(),t=document.getElementById('t').value.trim(),s=document.getElementById('s').value,ph=document.getElementById('ph').value.trim();
-if(!f||!t||!ph)return alert("Barcha maydonlarni to'ldiring!");
-db.ref('orders').push({f,t,s,ph}).then(()=>{alert("Yuborildi!");document.getElementById('f').value='';document.getElementById('t').value=''}).catch(e=>alert("Xato: "+e.message));
+  const f=document.getElementById('f').value.trim(), t=document.getElementById('t').value.trim(), s=document.getElementById('s').value, ph=document.getElementById('ph').value.trim();
+  if(!f||!t||!ph) return alert("Barcha maydonlarni to'ldiring!");
+  fetch(DB, {method:'POST', body:JSON.stringify({f,t,s,ph})})
+  .then(r=>r.json()).then(()=>{
+    alert("Yuborildi!");
+    document.getElementById('f').value=''; document.getElementById('t').value='';
+  }).catch(e=>alert("Xato: "+e));
 }
-db.ref('orders').limitToLast(20).on('value',snap=>{
-const v=snap.val(),l=document.getElementById('list');
-if(!v)return l.innerHTML="Buyurtmalar yo'q";
-l.innerHTML=Object.values(
+
+function load(){
+  const l=document.getElementById('list');
+  l.innerHTML="Yuklanmoqda...";
+  fetch(DB).then(r=>r.json()).then(v=>{
+    if(!v) return l.innerHTML="Hozircha buyurtmalar yo'q.";
+    l.innerHTML=Object.values(v).reverse().map(o=>`<div class="item"><b>${o.f} ➔ ${o.t}</b> (${o.s})<br><a class="call" href="tel:${o.ph}">📞 ${o.ph}</a></div>`).join('');
+  }).catch(()=>l.innerHTML="Internet xatosi");
+}
+</script>
+</body>
+</html>
