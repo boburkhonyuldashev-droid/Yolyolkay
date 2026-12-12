@@ -14,7 +14,7 @@ input,select,button{width:100%;padding:12px;margin-bottom:10px;border-radius:8px
 .btn{background:#fc0;border:none;font-weight:bold;cursor:pointer}
 .item{border-bottom:1px solid #eee;padding:10px 0}
 .call{display:inline-block;margin-top:5px;padding:6px 12px;background:#28a745;color:#fff;text-decoration:none;border-radius:6px}
-.del{display:inline-block;margin-top:5px;margin-left:8px;padding:6px 12px;background:#dc3545;color:#fff;border:none;border-radius:6px;width:auto;cursor:pointer;font-size:14px}
+.mybox{margin-top:15px;padding:12px;background:#fff8e1;border:1px solid #ffe082;border-radius:8px}
 </style>
 </head>
 <body>
@@ -30,6 +30,7 @@ input,select,button{width:100%;padding:12px;margin-bottom:10px;border-radius:8px
 <select id="s"><option>1 kishi</option><option>2 kishi</option><option>3 kishi</option><option>Salon (4 kishi)</option></select>
 <input id="ph" type="tel" placeholder="Telefon (+998...)">
 <button type="button" class="btn" onclick="send()">Buyurtma berish</button>
+<div id="my"></div>
 </div>
 <div id="d" style="display:none"><div id="list">Yuklanmoqda...</div></div>
 </div>
@@ -37,26 +38,38 @@ input,select,button{width:100%;padding:12px;margin-bottom:10px;border-radius:8px
 const BASE = ["https:/", "yolyolakay-7862c-default-rtdb.asia-southeast1.firebasedatabase.app", "orders"].join("/");
 const DB = BASE + ".json";
 
+function showMy(){
+  const m = JSON.parse(localStorage.getItem('myOrder') || 'null');
+  document.getElementById('my').innerHTML = m ? `<div class="mybox"><b>Sizning faol buyurtmangiz:</b><br>${m.f} ➔ ${m.t} (${m.s})<button type="button" style="background:#28a745;color:#fff;border:none;margin-top:8px;margin-bottom:0;cursor:pointer;font-weight:bold" onclick="cancelMy()">✅ Shofyor topildi (Yopish)</button></div>` : '';
+}
+
+function cancelMy(){
+  const m = JSON.parse(localStorage.getItem('myOrder') || 'null');
+  if(!m) return;
+  fetch(BASE + "/" + m.id + ".json", {method:'DELETE'}).then(()=>{
+    localStorage.removeItem('myOrder');
+    showMy();
+    alert("Rahmat! Buyurtmangiz ro'yxatdan olindi.");
+  });
+}
+
 function tab(n){
   document.querySelectorAll('.tab').forEach((b,i)=>b.classList.toggle('active',i===n));
   document.getElementById('p').style.display=n===0?'block':'none';
   document.getElementById('d').style.display=n===1?'block':'none';
-  if(n===1) load();
+  if(n===1) load(); else showMy();
 }
 
 function send(){
   const f=document.getElementById('f').value.trim(), t=document.getElementById('t').value.trim(), s=document.getElementById('s').value, ph=document.getElementById('ph').value.trim();
   if(!f||!t||!ph) return alert("Barcha maydonlarni to'ldiring!");
   fetch(DB, {method:'POST', body:JSON.stringify({f,t,s,ph})})
-  .then(r=>r.json()).then(()=>{
-    alert("Yuborildi!");
+  .then(r=>r.json()).then(res=>{
+    localStorage.setItem('myOrder', JSON.stringify({id:res.name, f, t, s}));
+    alert("Buyurtmangiz yuborildi!");
     document.getElementById('f').value=''; document.getElementById('t').value='';
+    showMy();
   }).catch(e=>alert("Xato: "+e));
-}
-
-function del(id){
-  if(!confirm("Buyurtmani oldingizmi? Ro'yxatdan o'chirilsinmi?")) return;
-  fetch(BASE + "/" + id + ".json", {method:'DELETE'}).then(()=>load());
 }
 
 function load(){
@@ -64,9 +77,10 @@ function load(){
   l.innerHTML="Yuklanmoqda...";
   fetch(DB).then(r=>r.json()).then(v=>{
     if(!v) return l.innerHTML="Hozircha buyurtmalar yo'q.";
-    l.innerHTML=Object.entries(v).reverse().map(([id,o])=>`<div class="item"><b>${o.f} ➔ ${o.t}</b> (${o.s})<br><a class="call" href="tel:${o.ph}">📞 ${o.ph}</a><button type="button" class="del" onclick="del('${id}')">✅ Oldim</button></div>`).join('');
+    l.innerHTML=Object.values(v).reverse().map(o=>`<div class="item"><b>${o.f} ➔ ${o.t}</b> (${o.s})<br><a class="call" href="tel:${o.ph}">📞 ${o.ph}</a></div>`).join('');
   }).catch(()=>l.innerHTML="Internet xatosi");
 }
+showMy();
 </script>
 </body>
 </html>
