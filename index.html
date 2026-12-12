@@ -14,6 +14,7 @@ input,select,button{width:100%;padding:12px;margin-bottom:10px;border-radius:8px
 .btn{background:#fc0;border:none;font-weight:bold;cursor:pointer}
 .item{border-bottom:1px solid #eee;padding:10px 0}
 .call{display:inline-block;margin-top:5px;padding:6px 12px;background:#28a745;color:#fff;text-decoration:none;border-radius:6px}
+.del{display:inline-block;margin-top:5px;margin-left:8px;padding:6px 12px;background:#dc3545;color:#fff;border:none;border-radius:6px;width:auto;cursor:pointer;font-size:14px}
 </style>
 </head>
 <body>
@@ -33,7 +34,8 @@ input,select,button{width:100%;padding:12px;margin-bottom:10px;border-radius:8px
 <div id="d" style="display:none"><div id="list">Yuklanmoqda...</div></div>
 </div>
 <script>
-const DB = ["https:/", "yolyolakay-7862c-default-rtdb.asia-southeast1.firebasedatabase.app", "orders.json"].join("/");
+const BASE = ["https:/", "yolyolakay-7862c-default-rtdb.asia-southeast1.firebasedatabase.app", "orders"].join("/");
+const DB = BASE + ".json";
 
 function tab(n){
   document.querySelectorAll('.tab').forEach((b,i)=>b.classList.toggle('active',i===n));
@@ -52,12 +54,17 @@ function send(){
   }).catch(e=>alert("Xato: "+e));
 }
 
+function del(id){
+  if(!confirm("Buyurtmani oldingizmi? Ro'yxatdan o'chirilsinmi?")) return;
+  fetch(BASE + "/" + id + ".json", {method:'DELETE'}).then(()=>load());
+}
+
 function load(){
   const l=document.getElementById('list');
   l.innerHTML="Yuklanmoqda...";
   fetch(DB).then(r=>r.json()).then(v=>{
     if(!v) return l.innerHTML="Hozircha buyurtmalar yo'q.";
-    l.innerHTML=Object.values(v).reverse().map(o=>`<div class="item"><b>${o.f} ➔ ${o.t}</b> (${o.s})<br><a class="call" href="tel:${o.ph}">📞 ${o.ph}</a></div>`).join('');
+    l.innerHTML=Object.entries(v).reverse().map(([id,o])=>`<div class="item"><b>${o.f} ➔ ${o.t}</b> (${o.s})<br><a class="call" href="tel:${o.ph}">📞 ${o.ph}</a><button type="button" class="del" onclick="del('${id}')">✅ Oldim</button></div>`).join('');
   }).catch(()=>l.innerHTML="Internet xatosi");
 }
 </script>
