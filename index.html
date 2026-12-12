@@ -1,8 +1,65 @@
 <!DOCTYPE html>
-<html>
-<body style="font-family:sans-serif; text-align:center; padding:40px;">
-  <h2>🚖 Yo'l-Yo'lakay</h2>
-  <p>Sayt muvaffaqiyatli ishladi!</p>
-  <button onclick="alert('Hammasi joyida!')" style="padding:15px 30px; background:#facc15; border:none; border-radius:10px; font-weight:bold;">Tekshirish</button>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Yo'l-Yo'lakay</title>
+<style>
+body{font-family:sans-serif;background:#f4f4f9;padding:15px}
+.box{background:#fff;padding:18px;border-radius:12px}
+.tabs{display:flex;gap:8px;margin-bottom:15px}
+.tab{flex:1;padding:10px;border:none;border-radius:8px;font-weight:bold;background:#ddd;cursor:pointer}
+.active{background:#fc0}
+input,select,button{width:100%;padding:12px;margin-bottom:10px;border-radius:8px;border:1px solid #ccc;box-sizing:border-box;font-size:15px}
+.btn{background:#fc0;border:none;font-weight:bold;cursor:pointer}
+.item{border-bottom:1px solid #eee;padding:10px 0}
+.call{display:inline-block;margin-top:5px;padding:6px 12px;background:#28a745;color:#fff;text-decoration:none;border-radius:6px}
+</style>
+</head>
+<body>
+<div class="box">
+<h3 style="text-align:center;margin-top:0">🚖 Yo'l-Yo'lakay</h3>
+<div class="tabs">
+<button type="button" class="tab active" onclick="tab(0)">Yo'lovchi</button>
+<button type="button" class="tab" onclick="tab(1)">Haydovchi</button>
+</div>
+<div id="p">
+<input id="f" placeholder="Qayerdan">
+<input id="t" placeholder="Qayerga">
+<select id="s"><option>1 kishi</option><option>2 kishi</option><option>3 kishi</option><option>Salon (4 kishi)</option></select>
+<input id="ph" type="tel" placeholder="Telefon (+998...)">
+<button type="button" class="btn" onclick="send()">Buyurtma berish</button>
+</div>
+<div id="d" style="display:none"><div id="list">Yuklanmoqda...</div></div>
+</div>
+<script>
+const DB = ["https:/", "yolyolakay-7862c-default-rtdb.asia-southeast1.firebasedatabase.app", "orders.json"].join("/");
+
+function tab(n){
+  document.querySelectorAll('.tab').forEach((b,i)=>b.classList.toggle('active',i===n));
+  document.getElementById('p').style.display=n===0?'block':'none';
+  document.getElementById('d').style.display=n===1?'block':'none';
+  if(n===1) load();
+}
+
+function send(){
+  const f=document.getElementById('f').value.trim(), t=document.getElementById('t').value.trim(), s=document.getElementById('s').value, ph=document.getElementById('ph').value.trim();
+  if(!f||!t||!ph) return alert("Barcha maydonlarni to'ldiring!");
+  fetch(DB, {method:'POST', body:JSON.stringify({f,t,s,ph})})
+  .then(r=>r.json()).then(()=>{
+    alert("Yuborildi!");
+    document.getElementById('f').value=''; document.getElementById('t').value='';
+  }).catch(e=>alert("Xato: "+e));
+}
+
+function load(){
+  const l=document.getElementById('list');
+  l.innerHTML="Yuklanmoqda...";
+  fetch(DB).then(r=>r.json()).then(v=>{
+    if(!v) return l.innerHTML="Hozircha buyurtmalar yo'q.";
+    l.innerHTML=Object.values(v).reverse().map(o=>`<div class="item"><b>${o.f} ➔ ${o.t}</b> (${o.s})<br><a class="call" href="tel:${o.ph}">📞 ${o.ph}</a></div>`).join('');
+  }).catch(()=>l.innerHTML="Internet xatosi");
+}
+</script>
 </body>
 </html>
