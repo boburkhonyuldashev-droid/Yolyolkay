@@ -188,15 +188,18 @@ input, select {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 8px;
+  gap: 6px;
   width: 100%;
-  padding: 12px;
+  padding: 12px 10px;
   background: #10b981;
   color: #ffffff;
   text-decoration: none;
   border-radius: 12px;
-  font-size: 15px;
+  font-size: 14px;
   font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 </style>
 </head>
@@ -262,6 +265,7 @@ input, select {
 <script>
 const BASE = ["https:/", "yolyolakay-7862c-default-rtdb.asia-southeast1.firebasedatabase.app", "orders"].join("/");
 const DB = BASE + ".json";
+const THREE_HOURS = 3 * 60 * 60 * 1000;
 
 function showMy() {
   const m = JSON.parse(localStorage.getItem('myOrder') || 'null');
@@ -311,11 +315,19 @@ function send() {
 }
 
 function formatTime(ts) {
-  if (!ts) return "Faol";
+  if (!ts) return "Hozirgina";
   const diff = Math.floor((Date.now() - ts) / 60000);
   if (diff < 1) return "Hozirgina";
   if (diff < 60) return diff + " daqiqa avval";
   return Math.floor(diff / 60) + " soat avval";
+}
+
+function formatPhone(ph) {
+  const digits = ph.replace(/\D/g, '');
+  if (digits.length === 12 && digits.startsWith('998')) {
+    return `+998 ${digits.slice(3, 5)} ${digits.slice(5, 8)}-${digits.slice(8, 10)}-${digits.slice(10, 12)}`;
+  }
+  return ph;
 }
 
 function load() {
@@ -328,11 +340,29 @@ function load() {
       c.innerText = "Faol buyurtmalar: 0 ta";
       return l.innerHTML = "<p style='text-align:center; color:#6b7280; padding:20px;'>Hozircha faol buyurtmalar yo'q.</p>";
     }
-    const items = Object.values(v).reverse();
-    c.innerText = `Faol buyurtmalar: ${items.length} ta`;
+
+    const now = Date.now();
+    const activeItems = [];
+
+    Object.entries(v).forEach(([key, o]) => {
+      // 3 soatdan oshgan yoki vaqti yo'q eski buyurtmalarni bazadan o'chirish
+      if (!o.time || (now - o.time) > THREE_HOURS) {
+        fetch(BASE + "/" + key + ".json", { method: 'DELETE' });
+      } else {
+        activeItems.push(o);
+      }
+    });
+
+    activeItems.reverse();
+    c.innerText = `Faol buyurtmalar: ${activeItems.length} ta`;
+
+    if (activeItems.length === 0) {
+      return l.innerHTML = "<p style='text-align:center; color:#6b7280; padding:20px;'>Hozircha faol buyurtmalar yo'q.</p>";
+    }
     
-    l.innerHTML = items.map(o => {
+    l.innerHTML = activeItems.map(o => {
       const cleanPh = o.ph.replace(/[^+\d]/g, '');
+      const prettyPh = formatPhone(o.ph);
       return `
         <div class="order-card">
           <div class="card-top">
@@ -350,7 +380,7 @@ function load() {
           <div class="tags-row">
             <span class="tag">👥 ${o.s}</span>
           </div>
-          <a class="call" href="tel:${cleanPh}">📞 Qo'ng'iroq qilish (${o.ph})</a>
+          <a class="call" href="tel:${cleanPh}">📞 Qo'ng'iroq: ${prettyPh}</a>
         </div>
       `;
     }).join('');
