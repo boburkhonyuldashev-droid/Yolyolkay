@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Yo'l-Yo'lakay 🚖</title>
+    <script src="https://telegram.org/js/telegram-web-app.js"></script>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+        body { background-color: #f0f2f5; display: flex; justify-content: center; align-items: flex-start; min-height: 100vh; padding: 14px; }
+        .card { background-color: #ffffff; width: 100%; max-width: 420px; border-radius: 24px; padding: 18px; box-shadow: 0 4px 20px rgba(0,0,0,0.06); }
+        .top-bar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; padding-bottom: 12px; border-bottom: 1px solid #f0f0f0; }
+        .logo { font-size: 20px; font-weight: 800; color: #1c1e21; }
+        .balance-box { background: #1c1e21; color: #ffcc00; padding: 6px 12px; border-radius: 12px; font-size: 13px; font-weight: 700; }
+        .tabs { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px; margin-bottom: 16px; }
+        .tab-btn { padding: 10px 4px; border: none; border-radius: 12px; font-size: 13px; font-weight: 600; cursor: pointer; background-color: #e4e6eb; color: #333; transition: 0.2s; }
+        .tab-btn.active { background-color: #ffcc00; color: #111; }
+        .input-group { border: 1px solid #e0e0e0; border-radius: 14px; padding: 10px 14px; margin-bottom: 12px; display: flex; align-items: center; gap: 10px; }
+        .input-group:focus-within { border-color: #ffcc00; }
+        .dot-green { width: 12px; height: 12px; background-color: #2ecc71; border-radius: 50%; margin: 0 6px; flex-shrink: 0; }
+        .icon { font-size: 18px; width: 24px; text-align: center; flex-shrink: 0; }
+        .input-wrapper { width: 100%; display: flex; flex-direction: column; }
+        .input-label { font-size: 11px; color: #888; margin-bottom: 2px; }
+        input, select { border: none; outline: none; font-size: 15px; color: #1c1e21; width: 100%; background: transparent; font-weight: 500; }
+        .submit-btn { width: 100%; padding: 14px; background-color: #ffcc00; color: #111; border: none; border-radius: 14px; font-size: 15px; font-weight: 700; cursor: pointer; margin-top: 4px; }
+        .submit-btn:disabled { opacity: 0.6; cursor: not-allowed; }
+        .order-list { display: flex; flex-direction: column; gap: 12px; }
+        .order-item { border: 1px solid #e6e8ec; border-radius: 16px; padding: 14px; background: #fafafa; }
+        .order-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+        .badge-sell { background: #ffeaa7; color: #d35400; font-size: 11px; font-weight: 700; padding: 4px 8px; border-radius: 8px; }
+        .order-route { font-size: 16px; font-weight: 700; color: #111; margin-bottom: 6px; }
+        .order-meta { font-size: 13px; color: #555; display: flex; justify-content: space-between; margin-bottom: 8px; }
+        .hidden-phone { font-size: 13px; color: #7f8c8d; background: #eee; padding: 6px 10px; border-radius: 8px; margin-bottom: 10px; font-family: monospace; }
+        .take-btn { width: 100%; padding: 11px; background: #2ecc71; color: #fff; border: none; border-radius: 10px; font-size: 14px; font-weight: 700; cursor: pointer; }
+        .take-btn:disabled { background: #95a5a6; }
+        .bought-box { background: #e8f8f5; border: 1px solid #2ecc71; padding: 12px; border-radius: 12px; margin-bottom: 12px; }
+        .bought-title { font-size: 12px; color: #27ae60; font-weight: 700; margin-bottom: 4px; }
+        .bought-phone { font-size: 18px; font-weight: 800; color: #111; display: block; text-decoration: none; margin-top: 4px; }
+        .toast { background: #2ecc71; color: #fff; text-align: center; padding: 10px; border-radius: 12px; font-size: 13px; font-weight: 600; margin-bottom: 12px; }
+        .toast.err { background: #e74c3c; }
+        .hidden { display: none; }
+    </style>
+</head>
+<body>
+
+<div class="card">
+    <div class="top-bar">
+        <div class="logo">🚖 Yo'l-Yo'lakay</div>
+        <div class="balance-box">💳 <span id="userBalance">0</span> so'm</div>
+    </div>
+
+    <div id="statusMsg" class="toast hidden"></div>
+
+    <div class="tabs">
+        <button type="button" class="tab-btn active" id="tab-take" onclick="switchTab('take')">Buyurtma olish</button>
+        <button type="button" class="tab-btn" id="tab-sell" onclick="switchTab('sell')">Buyurtma sotish</button>
+        <button type="button" class="tab-btn" id="tab-order" onclick="switchTab('order')">Yo'lovchi</button>
+    </div>
+
+    <div id="purchasedList"></div>
+
+    <div id="view-take">
+        <div class="order-list" id="ordersContainer">
+            <p style="text-align:center; color:#888; padding:20px;">Buyurtmalar yuklanmoqda...</p>
+        </div>
+    </div>
+
+    <form id="form-sell" class="hidden" onsubmit="sellClient(event)">
+        <div class="input-group">
+            <span class="dot-green"></span>
+            <div class="input-wrapper">
+                <span class="input-label">Mijoz qayerdan ketadi?</span>
+                <input type="text" id="s-from" placeholder="Masalan: Marg'ilon" required>
+            </div>
+        </div>
+        <div class="input-group">
+            <span class="icon">📍</span>
+            <div class="input-wrapper">
+                <span class="input-label">Mijoz qayerga boradi?</span>
+                <input type="text" id="s-to" placeholder="Masalan: Toshkent" required>
+            </div>
+        </div>
+        <div class="input-group">
+            <span class="icon">👥</span>
+            <div class="input-wrapper">
+                <select id="s-count">
+                    <option value="1 kishi">1 kishi</option>
+                    <option value="2 kishi">2 kishi</option>
+                    <option value="3 kishi">3 kishi</option>
+                    <option value="4 kishi">4 kishi (Salon)</option>
+                    <option value="Pochta">Pochta</option>
+                </select>
+            </div>
+        </div>
+        <div class="input-group">
+            <span class="icon">📱</span>
+            <div class="input-wrapper">
+                <span class="input-label">Mijoz telefon raqami (pul to'langach ochiladi)</span>
+                <input type="tel" id="s-client-phone" value="+998 " required>
+            </div>
+        </div>
+        <div class="input-group">
+            <span class="icon">💰</span>
+            <div class="input-wrapper">
+                <span class="input-label">Sotuv narxi (so'mda faqat raqam yozing)</span>
+                <input type="number" id="s-price" placeholder="Masalan: 15000" min="0" step="1000" required>
+            </div>
+        </div>
+        <button type="submit" class="submit-btn" id="btn-sell-submit">Mijozni sotuvga qo'yish</button>
+    </form>
+
+    <form id="form-order" class="hidden" onsubmit="passengerOrder(event)">
+        <div class="input-group">
+            <span class="dot-green"></span>
+            <div class="input-wrapper">
+                <span class="input-label">Qayerdan</span>
+                <input type="text" id="p-from" placeholder="Masalan: Farg'ona" required>
+            </div>
+        </div>
+        <div class="input-group">
+            <span class="icon">📍</span>
+            <div class="input-wrapper">
+                <span class="input-label">Qayerga</span>
+                <input type="text" id="p-to" placeholder="Masalan: Toshkent" required>
+            </div>
+        </div>
+        <div class="input-group">
+            <span class="icon">👥</span>
+            <div class="input-wrapper">
+                <select id="p-count">
+                    <option value="1 kishi">1 kishi</option>
+                    <option value="2 kishi">2 kishi</option>
+                    <option value="3 kishi">3 kishi</option>
+                    <option value="4 kishi">4 kishi</option>
+                </select>
+            </div>
+        </div>
+        <div class="input-group">
+            <span class="icon">📞</span>
+            <div class="input-wrapper">
+                <input type="tel" id="p-phone" value="+998 " required>
+            </div>
+        </div>
+        <button type="submit" class="submit-btn" id="btn-pass-submit">Buyurtma berish</button>
+    </form>
+</div>
+
+<script>
+    // 1. O'ZINGIZNING FIREBASE REALTIME DATABASE HAVOLANGIZNI SHU YERGA QO'YING:
+    const DB_URL = "https://yolyolakay-7862c-default-rtdb.firebaseio.com";
+
+    const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
+    if (tg) {
+        tg.ready();
+        tg.expand();
+    }
+
+    // Foydalanuvchi ID sini aniqlash (Telegram ID yoki test ID)
+    const userId = (tg && tg.initDataUnsafe && tg.initDataUnsafe.user)
+        ? String(tg.initDataUnsafe.user.id)
+        : "test_driver_1";
+
+    let userBalance = 0;
+
+    function showToast(text, isError = false) {
+        const msg = document.getElementById('statusMsg');
+        msg.innerText = text;
+        msg.className = isError ? 'toast err' : 'toast';
+        setTimeout(() => msg.classList.add('hidden'), 3000);
+    }
+
+    // 2. FOYDALANUVCHI BALANSINI FIREBASE DAN YUKLASH (YOKI YANGI OCHISH)
+    async function loadUserBalance() {
+        try {
+            const res = await fetch(`${DB_URL}/users/${userId}.json`);
+            const data = await res.json();
+            if (data === null || typeof data.balance !== 'number') {
+                // Yangi kirgan haydovchiga boshlang'ich 20 000 so'm bonus (xohlasangiz 0 qiling)
+                userBalance = 20000;
+                await fetch(`${DB_URL}/users/${userId}.json`, {
+                    method: "PATCH",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ balance: userBalance })
+                });
+            } else {
+                userBalance = data.balance;
+            }
+            document.getElementById('userBalance').innerText = userBalance.toLocaleString('ru-RU');
+        } catch (e) {
+            showToast("❌ Baza bilan aloqa yo'q!", true);
+        }
+    }
+
+    // 3. OCHIQ BUYURTMALARNI FIREBASE DAN TEZKOR YUKLASH
+    async function loadOrders() {
+        try {
+            const res = await fetch(`${DB_URL}/orders.json`);
+            const data = await res.json();
+            const container = document.getElementById('ordersContainer');
+
+            if (!data) {
+                container.innerHTML = '<p style="text-align:center; color:#888; padding:20px;">Hozircha sotuvda buyurtmalar yo'q</p>';
+                return;
+            }
+
+            const orders = Object.entries(data)
+                .map(([key, val]) => ({ id: key, ...val }))
+                .filter(o => o.status === "open")
+                .reverse();
+
+            if (orders.length === 0) {
+                container.innerHTML = '<p style="text-align:center; color:#888; padding:20px;">Hozircha sotuvda buyurtmalar yo'q</p>';
+                return;
+            }
+
+            container.innerHTML = orders.map(order => `
+                <div class="order-item" id="card-${order.id}">
+                    <div class="order-top">
+                        <span class="badge-sell">${order.price > 0 ? '🔥 Sotuvdagi mijoz' : '🙋‍♂️ Yangi yo'lovchi'}</span>
+                        <span style="font-size:13px; font-weight:700; color:#27ae60;">${order.price > 0 ? order.price.toLocaleString('ru-RU') + " so'm" : "Bepul"}</span>
+                    </div>
+                    <div class="order-route">${order.from} ➔ ${order.to}</div>
+                    <div class="order-meta">
+                        <span>👥 ${order.count}</span>
+                        <span>🔒 Raqam yashirin</span>
+                    </div>
+                    <div class="hidden-phone">📞 +998 ** *** ** **</div>
+                    <button type="button" class="take-btn" id="btn-${order.id}" onclick="buyOrder('${order.id}')">
+                        ${order.price > 0 ? order.price.toLocaleString('ru-RU') + " so'mga sotib olish" : "Buyurtmani bepul olish"}
+                    </button>
+                </div>
+            `).join('');
+        } catch (e) {
+            console.error(e);
+        }
+    }
+
+    // 4. BUYURTMANI SOTIB OLISH VA AVTOMATIK PUL O'TKAZISH
+    async function buyOrder(orderId) {
+        const btn = document.getElementById(`btn-${orderId}`);
+        if (btn) btn.disabled = true;
+
+        try {
+            // Buyurtma hali sotilmaganini bazadan qayta tekshirish
+            const orderRes = await fetch(`${DB_URL}/orders/${orderId}.json`);
+            const order = await orderRes.json();
+
+            if (!order || order.status !== "open") {
+                showToast("❌ Bu buyurtmani boshqa haydovchi olib bo'ldi!", true);
+                loadOrders();
+                return;
+            }
+
+            if (order.sellerId === userId) {
+                showToast("❌ O'zingiz joylagan buyurtmani sotib ololmaysiz!", true);
+                if (btn) btn.disabled = false;
+                return;
+            }
+
+            if (userBalance < order.price) {
+                showToast("❌ Hisobingizda mablag' yetarli emas!", true);
+                if (btn) btn.disabled = false;
+                return;
+            }
+
+            // A) Buyurtmani "sold" (sotildi) holatiga o'tkazish
+            await fetch(`${DB_URL}/orders/${orderId}.json`, {
+                method: "PATCH",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ status: "sold", buyerId: userId })
+            });
+
+            // B) Oluvchi balansidan pul yechish
+            userBalance -= order.price;
+            await fetch(`${DB_URL}/users/${userId}.json`, {
+                method: "PATCH",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ balance: userBalance })
+            });
+            document.getElementById('userBalance').innerText = userBalance.toLocaleString('ru-RU');
+
+            // C) Sotuvchi haydovchining balansiga pulni avtomatik qo'shish
+            if (order.price > 0 && order.sellerId && order.sellerId !== "passenger") {
+                const sellerRes = await fetch(`${DB_URL}/users/${order.sellerId}.json`);
+                const sellerData = await sellerRes.json();
+                const currentSellerBal = (sellerData && typeof sellerData.balance === 'number') ? sellerData.balance : 0;
+
+                await fetch(`${DB_URL}/users/${order.sellerId}.json`, {
+                    method: "PATCH",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ balance: currentSellerBal + order.price })
+                });
+            }
+
+            // D) Mijoz raqamini ekranda ochib berish
+            const purchasedDiv = document.getElementById('purchasedList');
+            purchasedDiv.innerHTML += `
+                <div class="bought-box">
+                    <div class="bought-title">✅ Buyurtma sotib olindi (-${order.price.toLocaleString('ru-RU')} so'm)</div>
+                    <div style="font-size:14px; font-weight:600;">${order.from} ➔ ${order.to} (${order.count})</div>
+                    <a href="tel:${order.clientPhone.replace(/\s+/g, '')}" class="bought-phone">📞 ${order.clientPhone}</a>
+                </div>
+            `;
+
+            showToast("✅ Pul o'tkazildi va mijoz raqami ochildi!");
+            loadOrders();
+        } catch (e) {
+            showToast("❌ Xatolik yuz berdi, qayta urinib ko'ring!", true);
+            if (btn) btn.disabled = false;
+        }
+    }
+
+    // 5. MIJOZNI SOTUVGA QO'YISH
+    async function sellClient(e) {
+        e.preventDefault();
+        const btn = document.getElementById('btn-sell-submit');
+        btn.disabled = true;
+
+        const payload = {
+            from: document.getElementById('s-from').value.trim(),
+            to: document.getElementById('s-to').value.trim(),
+            count: document.getElementById('s-count').value,
+            clientPhone: document.getElementById('s-client-phone').value.trim(),
+            price: parseInt(document.getElementById('s-price').value) || 0,
+            sellerId: userId,
+            status: "open",
+            createdAt: Date.now()
+        };
+
+        try {
+            await fetch(`${DB_URL}/orders.json`, {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify(payload)
+            });
+
+            e.target.reset();
+            document.getElementById('s-client-phone').value = "+998 ";
+            switchTab('take');
+            loadOrders();
+            showToast("✅ Mijoz bazaga joylandi!");
+        } catch (err) {
+            showToast("❌ Bazaga yozishda xatolik!", true);
+        } finally {
+            btn.disabled = false;
+        }
+    }
+
+    // 6. ODDIY YO'LOVCHI BUYURTMASI
+    async function passengerOrder(e) {
+        e.preventDefault();
+        const btn = document.getElementById('btn-pass-submit');
+        btn.disabled = true;
+
+        const payload = {
+            from: document.getElementById('p-from').value.trim(),
+            to: document.getElementById('p-to').value.trim(),
+            count: document.getElementById('p-count').value,
+            clientPhone: document.getElementById('p-phone').value.trim(),
+            price: 0,
+            sellerId: "passenger",
+            status: "open",
+            createdAt: Date.now()
+        };
+
+        try {
+            await fetch(`${DB_URL}/orders.json`, {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify(payload)
+            });
+
+            e.target.reset();
+            document.getElementById('p-phone').value = "+998 ";
+            switchTab('take');
+            loadOrders();
+            showToast("✅ Buyurtmangiz haydovchilarga yuborildi!");
+        } catch (err) {
+            showToast("❌ Xatolik yuz berdi!", true);
+        } finally {
+            btn.disabled = false;
+        }
+    }
+
+    function switchTab(tab) {
+        document.getElementById('tab-take').classList.toggle('active', tab === 'take');
+        document.getElementById('tab-sell').classList.toggle('active', tab === 'sell');
+        document.getElementById('tab-order').classList.toggle('active', tab === 'order');
+
+        document.getElementById('view-take').classList.toggle('hidden', tab !== 'take');
+        document.getElementById('form-sell').classList.toggle('hidden', tab !== 'sell');
+        document.getElementById('form-order').classList.toggle('hidden', tab !== 'order');
+    }
+
+    // Ilova ochilganda ishga tushirish va har 5 soniyada yangi buyurtmalarni tekshirish
+    loadUserBalance();
+    loadOrders();
+    setInterval(loadOrders, 5000);
+</script>
+</body>
+</html>
