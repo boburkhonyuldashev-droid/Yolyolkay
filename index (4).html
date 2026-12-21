@@ -1,0 +1,908 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Mahalla Market</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <style>
+    :root {
+      --primary: #1B8A5A;
+      --primary-light: #E8F5EE;
+      --bg: #F6F8F7;
+      --card: #FFFFFF;
+      --text: #1A1D1B;
+      --muted: #6C7570;
+      --border: #E6ECE8;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { background: var(--bg); color: var(--text); padding-bottom: 85px; -webkit-tap-highlight-color: transparent; }
+    
+    .header { background: var(--card); padding: 12px 16px; position: sticky; top: 0; z-index: 20; box-shadow: 0 2px 10px rgba(0,0,0,0.03); }
+    .location-btn { display: inline-flex; align-items: center; gap: 5px; font-size: 13px; font-weight: 700; color: var(--primary); cursor: pointer; margin-bottom: 8px; }
+    .brand-row { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+    .brand { display: flex; align-items: center; gap: 8px; font-weight: 800; font-size: 19px; color: var(--text); }
+    .brand-logo { width: 32px; height: 32px; background: var(--primary); color: #fff; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 16px; }
+    .search-box { position: relative; }
+    .search-box input { width: 100%; background: var(--bg); border: 1px solid var(--border); border-radius: 12px; padding: 10px 14px 10px 36px; font-size: 14px; outline: none; }
+    .search-box span { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: var(--muted); font-size: 14px; }
+
+    .banner { margin: 14px 16px; background: linear-gradient(135deg, #DDF2E7 0%, #C6EAD8 100%); border-radius: 18px; padding: 16px; display: flex; align-items: center; justify-content: space-between; border: 1px solid #B6E2CC; }
+    .banner-text h3 { font-size: 16px; font-weight: 800; color: #115E3C; line-height: 1.3; margin-bottom: 4px; }
+    .banner-text p { font-size: 12px; color: #2D6A4F; }
+    .banner-icon { font-size: 46px; }
+
+    .round-cats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; padding: 4px 16px 16px; text-align: center; }
+    .rcat-item { cursor: pointer; }
+    .rcat-circle { width: 64px; height: 64px; margin: 0 auto 6px; border-radius: 50%; background: var(--card); border: 1px solid var(--border); display: flex; align-items: center; justify-content: center; overflow: hidden; box-shadow: 0 2px 6px rgba(0,0,0,0.03); }
+    .rcat-circle img { width: 100%; height: 100%; object-fit: cover; }
+    .rcat-name { font-size: 11px; font-weight: 700; color: var(--text); line-height: 1.2; }
+
+    .section-title { padding: 4px 16px 10px; font-size: 16px; font-weight: 800; display: flex; justify-content: space-between; align-items: center; }
+
+    .stores-list { padding: 0 16px 16px; display: flex; flex-direction: column; gap: 10px; }
+    .store-row-card { background: var(--card); border-radius: 16px; padding: 10px; display: flex; align-items: center; gap: 12px; border: 1px solid var(--border); cursor: pointer; box-shadow: 0 2px 6px rgba(0,0,0,0.02); }
+    .store-row-card img { width: 68px; height: 68px; border-radius: 12px; object-fit: cover; flex-shrink: 0; }
+    .store-row-info h4 { font-size: 15px; font-weight: 800; margin-bottom: 3px; }
+    .store-row-meta { font-size: 12px; font-weight: 600; color: var(--text); margin-bottom: 2px; }
+    .store-row-desc { font-size: 12px; color: var(--muted); }
+
+    .store-hero { position: relative; height: 155px; background: #1A1D1B; overflow: hidden; }
+    .store-hero img { width: 100%; height: 100%; object-fit: cover; opacity: 0.62; }
+    .store-hero-overlay { position: absolute; inset: 0; padding: 14px 16px; display: flex; flex-direction: column; justify-content: space-between; color: #fff; background: linear-gradient(to top, rgba(0,0,0,0.75), rgba(0,0,0,0.2)); }
+    .hero-top-btns { display: flex; justify-content: space-between; }
+    .circle-icon-btn { width: 34px; height: 34px; border-radius: 50%; background: rgba(255,255,255,0.92); color: var(--text); border: none; font-size: 16px; cursor: pointer; display: flex; align-items: center; justify-content: center; }
+
+    .filter-chips { display: flex; gap: 8px; padding: 12px 16px; overflow-x: auto; scrollbar-width: none; }
+    .filter-chips::-webkit-scrollbar { display: none; }
+    .f-chip { background: var(--card); border: 1px solid var(--border); border-radius: 20px; padding: 6px 14px; font-size: 12px; font-weight: 700; color: var(--text); cursor: pointer; white-space: nowrap; }
+    .f-chip.active { background: var(--primary); border-color: var(--primary); color: #fff; }
+
+    .prod-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; padding: 0 16px 20px; }
+    .prod-card { position: relative; background: var(--card); border-radius: 16px; padding: 10px; border: 1px solid var(--border); display: flex; flex-direction: column; justify-content: space-between; }
+    .fav-btn { position: absolute; top: 8px; right: 8px; background: rgba(255,255,255,0.9); border: none; border-radius: 50%; width: 28px; height: 28px; font-size: 14px; cursor: pointer; box-shadow: 0 2px 5px rgba(0,0,0,0.1); z-index: 2; }
+    .prod-img { width: 100%; height: 95px; object-fit: cover; border-radius: 12px; background: #F9FBF9; margin-bottom: 8px; }
+    .prod-title { font-size: 13px; font-weight: 700; margin-bottom: 4px; line-height: 1.25; }
+    .prod-price { font-size: 13px; font-weight: 800; color: var(--text); margin-bottom: 8px; }
+    .prod-price span { font-size: 11px; color: var(--muted); font-weight: 500; }
+    .add-btn { width: 100%; background: var(--primary); color: #fff; border: none; border-radius: 10px; padding: 8px; font-size: 13px; font-weight: 700; cursor: pointer; }
+    .qty-box { display: flex; align-items: center; justify-content: space-between; background: var(--bg); border-radius: 10px; padding: 4px 8px; border: 1px solid var(--border); }
+    .qty-btn { width: 26px; height: 26px; border-radius: 8px; border: none; background: #fff; font-weight: 800; font-size: 16px; cursor: pointer; color: var(--primary); box-shadow: 0 1px 3px rgba(0,0,0,0.08); }
+
+    .pay-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 6px; }
+    .pay-card { background: var(--bg); border: 1.5px solid var(--border); border-radius: 12px; padding: 10px 6px; text-align: center; cursor: pointer; font-size: 12px; font-weight: 700; }
+    .pay-card.active { border-color: var(--primary); background: var(--primary-light); color: var(--primary); }
+    .pay-card .p-ico { font-size: 20px; display: block; margin-bottom: 4px; }
+
+    .cart-bar { position: fixed; bottom: 66px; left: 12px; right: 12px; background: var(--primary); color: #fff; padding: 13px 16px; border-radius: 14px; display: flex; align-items: center; justify-content: space-between; font-weight: 700; font-size: 14px; box-shadow: 0 6px 16px rgba(27, 138, 90, 0.35); z-index: 30; cursor: pointer; }
+
+    .bottom-nav { position: fixed; bottom: 0; left: 0; right: 0; background: var(--card); border-top: 1px solid var(--border); display: flex; justify-content: space-around; padding: 8px 0 10px; z-index: 25; }
+    .nav-item { display: flex; flex-direction: column; align-items: center; gap: 3px; font-size: 11px; color: var(--muted); font-weight: 600; cursor: pointer; border: none; background: none; }
+    .nav-item.active { color: var(--primary); }
+    .nav-item span.ico { font-size: 18px; }
+
+    .page { display: none; }
+    .page.active { display: block; }
+
+    .map-box { height: 195px; background: #EDF2EE; position: relative; overflow: hidden; border-bottom: 1px solid var(--border); display: flex; flex-direction: column; align-items: center; justify-content: center; }
+    .real-map-svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+    .status-strip { background: var(--primary-light); color: var(--primary); padding: 10px 16px; font-size: 13px; font-weight: 700; display: flex; align-items: center; gap: 8px; }
+    .order-card { margin: 12px 16px; background: var(--card); border-radius: 16px; padding: 14px; border: 1px solid var(--border); }
+    .courier-row { display: flex; align-items: center; justify-content: space-between; margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--border); }
+    .call-btn { background: var(--primary); color: #fff; text-decoration: none; padding: 8px 14px; border-radius: 10px; font-size: 13px; font-weight: 700; display: inline-flex; align-items: center; gap: 5px; border: none; cursor: pointer; }
+    .chat-btn { background: var(--bg); color: var(--text); border: 1px solid var(--border); padding: 8px 12px; border-radius: 10px; font-size: 13px; font-weight: 700; cursor: pointer; margin-left: 6px; }
+    .secondary-btn { background: var(--bg); color: var(--text); border: 1px solid var(--border); padding: 10px 12px; border-radius: 10px; font-size: 13px; font-weight: 700; cursor: pointer; width: 100%; margin-top: 8px; }
+
+    .stars-row { display: flex; gap: 6px; justify-content: center; margin: 8px 0; font-size: 24px; cursor: pointer; }
+    .review-box { background: var(--bg); border-radius: 12px; padding: 12px; margin-top: 12px; text-align: center; border: 1px solid var(--border); }
+    .promo-row { display: flex; gap: 8px; margin-top: 8px; }
+    .promo-row input { flex: 1; }
+    .promo-row button { background: var(--primary); color: #fff; border: none; border-radius: 12px; padding: 0 14px; font-weight: 700; cursor: pointer; }
+
+    .modal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.45); z-index: 50; align-items: flex-end; }
+    .modal.open { display: flex; }
+    .modal-sheet { background: #fff; width: 100%; border-radius: 22px 22px 0 0; padding: 20px 16px 26px; max-height: 85vh; overflow-y: auto; }
+    .form-group { margin-bottom: 12px; }
+    .form-group label { display: block; font-size: 12px; font-weight: 700; color: var(--muted); margin-bottom: 4px; }
+    .form-group select, .form-group input { width: 100%; padding: 11px 12px; border-radius: 12px; border: 1px solid var(--border); font-size: 14px; background: var(--bg); }
+  </style>
+</head>
+<body>
+
+  <!-- TOP HEADER -->
+  <div class="header" id="mainHeader">
+    <div class="location-btn" id="btnOpenLoc">
+      <span>📍</span>
+      <span id="currentLocationText">Toshloq, So'kchilik MFY</span>
+      <span>⌄</span>
+    </div>
+    <div class="brand-row">
+      <div class="brand">
+        <div class="brand-logo">🛍</div>
+        <span>Mahalla Market</span>
+      </div>
+      <span style="font-size:12px; color:var(--primary); font-weight:700; background:var(--primary-light); padding:4px 10px; border-radius:12px;">20-25 daq</span>
+    </div>
+    <div class="search-box">
+      <span>🔍</span>
+      <input type="text" id="searchInput" placeholder="So'kchilik do'konlaridan qidirish..." />
+    </div>
+  </div>
+
+  <!-- PAGE 1: ASOSIY -->
+  <div id="page-home" class="page active">
+    <div class="banner">
+      <div class="banner-text">
+        <h3 id="bannerMahallaTitle">So'kchilik MFY uchun<br>25 daqiqada yetkazish!</h3>
+        <p>Birinchi buyurtmaga bepul yetkazib berish</p>
+      </div>
+      <div class="banner-icon">🧺</div>
+    </div>
+
+    <div class="round-cats">
+      <div class="rcat-item" data-cat="Non mahsulotlari">
+        <div class="rcat-circle"><img src="https://images.unsplash.com/photo-1509440159596-0249088772ff?auto=format&fit=crop&w=200&q=80" alt="Non"></div>
+        <div class="rcat-name">Non va<br>pishiriqlar</div>
+      </div>
+      <div class="rcat-item" data-cat="Meva-sabzavot">
+        <div class="rcat-circle"><img src="https://images.unsplash.com/photo-1610832958506-aa56368176cf?auto=format&fit=crop&w=200&q=80" alt="Meva"></div>
+        <div class="rcat-name">Meva-<br>sabzavot</div>
+      </div>
+      <div class="rcat-item" data-cat="Sut va tuxum">
+        <div class="rcat-circle"><img src="https://images.unsplash.com/photo-1550583724-b2692b85b150?auto=format&fit=crop&w=200&q=80" alt="Sut"></div>
+        <div class="rcat-name">Sut va<br>tuxum</div>
+      </div>
+      <div class="rcat-item" data-cat="Ro'zg'or mollari">
+        <div class="rcat-circle"><img src="https://images.unsplash.com/photo-1583947215259-38e30be8751f?auto=format&fit=crop&w=200&q=80" alt="Rozgor"></div>
+        <div class="rcat-name">Ro'zg'or<br>mollari</div>
+      </div>
+    </div>
+
+    <div class="section-title">
+      <span id="localStoresHeading">So'kchilikdagi do'konlar</span>
+      <span id="btnAllStores" style="font-size:12px; color:var(--primary); cursor:pointer;">Hammasi ⌄</span>
+    </div>
+
+    <div class="stores-list">
+      <div class="store-row-card" data-title="So'kchilik Baraka Do'koni" data-meta="⭐ 4.9 (120+ baho) • 20 daqiqa • Yetkazish: 4 000 UZS" data-img="https://images.unsplash.com/photo-1604719312566-8912e9227c6a?auto=format&fit=crop&w=600&q=80">
+        <img src="https://images.unsplash.com/photo-1604719312566-8912e9227c6a?auto=format&fit=crop&w=300&q=80" alt="Dokon 1">
+        <div class="store-row-info">
+          <h4>So'kchilik Baraka Do'koni</h4>
+          <div class="store-row-meta">⭐ 4.9 • 20-25 daqiqa</div>
+          <div class="store-row-desc">Oziq-ovqat va ro'zg'or buyumlari</div>
+        </div>
+      </div>
+
+      <div class="store-row-card" data-title="Toshloq Issiq Non" data-meta="⭐ 4.8 (85+ baho) • 15 daqiqa • Yetkazish: 4 000 UZS" data-img="https://images.unsplash.com/photo-1509440159596-0249088772ff?auto=format&fit=crop&w=600&q=80">
+        <img src="https://images.unsplash.com/photo-1509440159596-0249088772ff?auto=format&fit=crop&w=300&q=80" alt="Novvoyxona">
+        <div class="store-row-info">
+          <h4>Toshloq Issiq Non</h4>
+          <div class="store-row-meta">⭐ 4.8 • 15 daqiqa</div>
+          <div class="store-row-desc">Tandir non, patir, somsa</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PAGE 2: KATALOG -->
+  <div id="page-catalog" class="page">
+    <div class="store-hero">
+      <img id="storeHeroImg" src="https://images.unsplash.com/photo-1604719312566-8912e9227c6a?auto=format&fit=crop&w=600&q=80" alt="Store">
+      <div class="store-hero-overlay">
+        <div class="hero-top-btns">
+          <button class="circle-icon-btn" id="btnBackHome">←</button>
+          <div style="display:flex; gap:8px;">
+            <a href="tel:+998901234567" class="circle-icon-btn" style="text-decoration:none;">📞</a>
+            <button class="circle-icon-btn" id="btnHeroFav">❤️</button>
+          </div>
+        </div>
+        <div>
+          <h3 id="storeHeroTitle" style="font-size:18px; font-weight:800;">So'kchilik Baraka Do'koni</h3>
+          <p id="storeHeroMeta" style="font-size:11px; opacity:0.9; margin-top:2px;">⭐ 4.9 (120+ baho) • 20 daqiqa • Yetkazish: 4 000 UZS</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="filter-chips" id="filterChipsContainer">
+      <button class="f-chip active" data-fcat="Barchasi">Barchasi</button>
+      <button class="f-chip" data-fcat="Non mahsulotlari">Non mahsulotlari</button>
+      <button class="f-chip" data-fcat="Meva-sabzavot">Meva-sabzavot</button>
+      <button class="f-chip" data-fcat="Sut va tuxum">Sut va tuxum</button>
+      <button class="f-chip" data-fcat="Ro'zg'or mollari">Ro'zg'or mollari</button>
+      <button class="f-chip" data-fcat="Sevimlilar">❤️ Sevimlilar</button>
+      <button class="f-chip" id="btnSortCheap">↓ Arzonroq</button>
+    </div>
+
+    <div class="prod-grid" id="catalogProductsGrid"></div>
+  </div>
+
+  <!-- PAGE 3: SAVAT -->
+  <div id="page-cart" class="page">
+    <div style="background:#fff; padding:14px 16px; display:flex; align-items:center; gap:12px; border-bottom:1px solid var(--border);">
+      <button id="btnBackCatalog" style="background:none; border:none; font-size:20px; cursor:pointer;">←</button>
+      <h3 style="font-size:17px; font-weight:800;">Buyurtmani tasdiqlash</h3>
+    </div>
+
+    <div id="emptyCartBox" style="text-align:center; padding:50px 20px; color:var(--muted); display:none;">
+      Savatingiz hozircha bo'sh 🛒
+    </div>
+
+    <div id="checkoutBox">
+      <div class="order-card">
+        <div style="font-weight:800; font-size:14px; margin-bottom:8px;">Yetkazib berish manzili</div>
+        <div style="display:flex; gap:8px; align-items:flex-start; font-size:13px; color:var(--text);">
+          <span style="color:var(--primary);">📍</span>
+          <span id="checkoutAddrDisplay">Toshloq tumani, So'kchilik MFY, Mustaqillik ko'chasi, 14-uy</span>
+        </div>
+        <div style="display:flex; gap:8px; align-items:center; font-size:12px; color:var(--muted); margin-top:8px;">
+          <span>🕒</span>
+          <span>20-25 daqiqa ichida yetkaziladi</span>
+        </div>
+        <button type="button" class="secondary-btn" id="btnGPS">📍 GPS lokatsiyamni biriktirish</button>
+        <div id="gpsStatus" style="font-size:11px; color:var(--primary); margin-top:4px;"></div>
+      </div>
+
+      <div class="order-card">
+        <div style="font-weight:800; font-size:14px; margin-bottom:8px;" id="cartItemsHeader">Buyurtma tarkibi</div>
+        <div id="cartItemsList"></div>
+      </div>
+
+      <div class="order-card">
+        <div style="font-weight:800; font-size:14px; margin-bottom:6px;">To'lov usuli</div>
+        <div class="pay-grid" id="payGrid">
+          <div class="pay-card active" data-pay="Naqd pul">
+            <span class="p-ico">💵</span>Naqd pul
+          </div>
+          <div class="pay-card" data-pay="Click">
+            <span class="p-ico">🔵</span>Click
+          </div>
+          <div class="pay-card" data-pay="Payme">
+            <span class="p-ico">💠</span>Payme
+          </div>
+        </div>
+
+        <div class="promo-row" style="margin-top:12px;">
+          <input type="text" id="promoInput" placeholder="Promo-kod: MAHALLA" style="padding:9px 12px; border-radius:10px; border:1px solid var(--border); font-size:13px; background:var(--bg);" />
+          <button type="button" id="btnApplyPromo">Qo'llash</button>
+        </div>
+        <div id="promoMsg" style="font-size:11px; color:var(--primary); margin-top:4px;"></div>
+
+        <div style="margin-top:12px; padding-top:10px; border-top:1px solid var(--border); font-size:13px;">
+          <div style="display:flex; justify-content:space-between; margin-bottom:6px; color:var(--muted);">
+            <span>Mahsulotlar:</span>
+            <b style="color:var(--text);" id="subtotalText">0 UZS</b>
+          </div>
+          <div style="display:flex; justify-content:space-between; margin-bottom:8px; color:var(--muted);">
+            <span>Yetkazib berish:</span>
+            <b style="color:var(--text);" id="deliveryFeeText">4 000 UZS</b>
+          </div>
+          <div style="display:flex; justify-content:space-between; font-size:16px; font-weight:800;">
+            <span>Jami to'lov:</span>
+            <span id="finalTotalText">0 UZS</span>
+          </div>
+        </div>
+
+        <button class="add-btn" id="confirmOrderBtn" style="margin-top:14px; padding:14px; font-size:15px;">
+          Buyurtma berish • 0 UZS
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- PAGE 4: BUYURTMA HOLATI -->
+  <div id="page-order" class="page">
+    <div class="map-box">
+      <svg class="real-map-svg" viewBox="0 0 400 200" preserveAspectRatio="none">
+        <rect width="400" height="200" fill="#EDF2EE"/>
+        <path d="M0,40 L400,90 M80,0 L140,200 M260,0 L210,200 M0,150 L400,130" stroke="#FFFFFF" stroke-width="14"/>
+        <path d="M95,145 Q170,95 295,65" fill="none" stroke="#1B8A5A" stroke-width="5" stroke-dasharray="8,5"/>
+        <circle cx="95" cy="145" r="14" fill="#1B8A5A"/>
+        <text x="95" y="150" text-anchor="middle" fill="#fff" font-size="14">🛵</text>
+        <circle cx="295" cy="65" r="16" fill="#FF8C00"/>
+        <text x="295" y="70" text-anchor="middle" fill="#fff" font-size="14">🏠</text>
+      </svg>
+      <div style="position:relative; z-index:2; background:#fff; padding:5px 12px; border-radius:12px; font-size:12px; font-weight:700; box-shadow:0 2px 8px rgba(0,0,0,0.1); margin-top:-55px;">
+        📍 Sizning uyingiz
+      </div>
+    </div>
+    <div class="status-strip">
+      <span>🛵</span>
+      <span id="liveOrderStatus">Kuryer yo'lda • 18 daqiqa qoldi</span>
+    </div>
+    <div class="order-card">
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <h3 id="activeOrderNumber">Buyurtma #2495</h3>
+        <span style="font-size:12px; background:var(--primary-light); color:var(--primary); padding:3px 8px; border-radius:8px; font-weight:700;">Faol</span>
+      </div>
+      <p style="font-size:13px; color:var(--muted); margin-top:6px;" id="activeOrderDetails">To'lov: Naqd pul • So'kchilik MFY</p>
+      <div class="courier-row">
+        <div>
+          <div style="font-weight:700; font-size:14px;">Muhammadali R. ⭐ 4.8</div>
+          <div style="font-size:12px; color:var(--muted);">Mahalla kuryeri</div>
+        </div>
+        <div>
+          <a href="tel:+998901234567" class="call-btn">📞 Qo'ng'iroq</a>
+          <button class="chat-btn" id="btnCourierChat">💬 Suhbat</button>
+        </div>
+      </div>
+      <div style="margin-top:14px; padding-top:10px; border-top:1px solid var(--border); display:flex; justify-content:space-between; font-weight:800;">
+        <span>Jami:</span>
+        <span id="activeOrderTotal">27 000 UZS</span>
+      </div>
+
+      <div class="review-box">
+        <div style="font-size:13px; font-weight:700;">Xizmat sifatini baholang</div>
+        <div class="stars-row" id="starsRow">
+          <span data-star="1">⭐</span>
+          <span data-star="2">⭐</span>
+          <span data-star="3">⭐</span>
+          <span data-star="4">⭐</span>
+          <span data-star="5">⭐</span>
+        </div>
+        <div id="ratingResult" style="font-size:12px; color:var(--primary); font-weight:600;"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PAGE 5: PROFIL -->
+  <div id="page-profile" class="page">
+    <div class="section-title" style="padding-top:14px;"><span>Shaxsiy kabinet</span></div>
+    <div class="order-card">
+      <div style="font-weight:800; font-size:16px;">Mijoz profili</div>
+      <div style="font-size:13px; color:var(--muted); margin-top:4px;" id="profLocationDisplay">Toshloq tumani, So'kchilik MFY</div>
+      <button class="secondary-btn" id="btnProfEditLoc">📍 Manzilni o'zgartirish</button>
+      <a href="tel:+998901234567" class="call-btn" style="width:100%; justify-content:center; margin-top:8px;">📞 Do'konga qo'ng'iroq qilish</a>
+    </div>
+
+    <div class="order-card">
+      <div style="font-weight:800; font-size:15px; margin-bottom:4px;">🔐 Do'kon egasi va Kuryer bo'limi</div>
+      <p style="font-size:12px; color:var(--muted); margin-bottom:10px;">Yangi mahsulot qo'shish va Telegram guruhga ulash (PIN: 1111)</p>
+      <div id="adminLockBox" class="promo-row">
+        <input type="password" id="adminPinInput" placeholder="PIN-kod (1111)" style="padding:10px; border-radius:10px; border:1px solid var(--border); background:var(--bg);" />
+        <button id="btnUnlockAdmin">Kirish</button>
+      </div>
+
+      <div id="adminPanelContent" style="display:none; margin-top:14px; border-top:1px solid var(--border); padding-top:12px;">
+        <h4 style="font-size:14px; margin-bottom:8px; color:var(--primary);">➕ Yangi mahsulot qo'shish</h4>
+        <div class="form-group">
+          <input type="text" id="newProdName" placeholder="Mahsulot nomi (masalan: Qaymoq 0.5L)" />
+        </div>
+        <div class="form-group">
+          <input type="number" id="newProdPrice" placeholder="Narxi so'mda (masalan: 15000)" />
+        </div>
+        <div class="form-group">
+          <select id="newProdCat">
+            <option>Non mahsulotlari</option>
+            <option>Meva-sabzavot</option>
+            <option>Sut va tuxum</option>
+            <option>Ro'zg'or mollari</option>
+          </select>
+        </div>
+        <button class="add-btn" id="btnAddProd">Mahsulotni do'konga qo'shish</button>
+
+        <h4 style="font-size:14px; margin:16px 0 8px; color:var(--primary);">🛵 Kuryer holatini boshqarish</h4>
+        <div style="display:flex; gap:6px;">
+          <button class="secondary-btn" id="btnStatusPrep">Tayyorlanmoqda</button>
+          <button class="secondary-btn" id="btnStatusDone">Yetkazildi</button>
+        </div>
+
+        <h4 style="font-size:14px; margin:16px 0 8px; color:var(--primary);">📲 Telegram guruhga buyurtma yuborish</h4>
+        <div class="form-group">
+          <label>Bot Token (@BotFather dan)</label>
+          <input type="text" id="tgTokenInput" placeholder="123456789:ABCdef..." />
+        </div>
+        <div class="form-group">
+          <label>Guruh yoki Admin Chat ID</label>
+          <input type="text" id="tgChatIdInput" placeholder="-1001234567890" />
+        </div>
+        <button class="add-btn" id="btnSaveTg">Sozlamalarni saqlash</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- FLOATING CART BAR -->
+  <div id="floatingCartBar" class="cart-bar" style="display:none;">
+    <span id="cartBarCount">🛍 Savat: 0 ta mahsulot • 0 UZS</span>
+    <span>➔</span>
+  </div>
+
+  <!-- BOTTOM NAV -->
+  <div class="bottom-nav">
+    <button class="nav-item active" data-tab="home" id="nav-home">
+      <span class="ico">🏠</span><span>Asosiy</span>
+    </button>
+    <button class="nav-item" data-tab="catalog" id="nav-catalog">
+      <span class="ico">⊞</span><span>Katalog</span>
+    </button>
+    <button class="nav-item" data-tab="cart" id="nav-cart">
+      <span class="ico">🛒</span><span>Savat</span>
+    </button>
+    <button class="nav-item" data-tab="order" id="nav-order">
+      <span class="ico">🛵</span><span>Buyurtma</span>
+    </button>
+    <button class="nav-item" data-tab="profile" id="nav-profile">
+      <span class="ico">👤</span><span>Profil</span>
+    </button>
+  </div>
+
+  <!-- LOCATION MODAL -->
+  <div class="modal" id="locationModal">
+    <div class="modal-sheet">
+      <h3 style="margin-bottom:12px;">📍 Manzilingizni tanlang</h3>
+      <div class="form-group">
+        <label>Viloyat</label>
+        <select id="viloyatSelect">
+          <option>Farg'ona viloyati</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Tuman / Shahar</label>
+        <select id="tumanSelect">
+          <option>Toshloq tumani</option>
+          <option>Marg'ilon shahri</option>
+          <option>Farg'ona shahri</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Mahalla (MFY)</label>
+        <select id="mahallaSelect">
+          <option>So'kchilik MFY</option>
+          <option>Yangi hayot MFY</option>
+          <option>Do'stlik MFY</option>
+          <option>4-mahalla</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Ko'cha va uy raqami</label>
+        <input type="text" id="streetInput" value="Mustaqillik ko'chasi, 14-uy" />
+      </div>
+      <div class="form-group">
+        <label>Telefon raqamingiz</label>
+        <input type="tel" id="phoneInput" value="+998 90 123-45-67" />
+      </div>
+      <button class="add-btn" id="btnSaveLocation" style="padding:13px; font-size:15px;">Saqlash va davom etish</button>
+    </div>
+  </div>
+
+  <script>
+    document.addEventListener("DOMContentLoaded", function() {
+      if (window.Telegram && window.Telegram.WebApp) {
+        try {
+          window.Telegram.WebApp.ready();
+          window.Telegram.WebApp.expand();
+        } catch(e) {}
+      }
+
+      const defaultProducts = [
+        { id: 1, name: "Tandir non (issiq)", price: 3500, unit: "1 dona", cat: "Non mahsulotlari", img: "https://images.unsplash.com/photo-1509440159596-0249088772ff?auto=format&fit=crop&w=400&q=80" },
+        { id: 2, name: "Marg'ilon pomidori", price: 16000, unit: "1 kg", cat: "Meva-sabzavot", img: "https://images.unsplash.com/photo-1592924357228-91a4daadcfea?auto=format&fit=crop&w=400&q=80" },
+        { id: 3, name: "Paxta yog'i (1L)", price: 19000, unit: "1 dona", cat: "Ro'zg'or mollari", img: "https://images.unsplash.com/photo-1474979266404-7eaacbcd87c5?auto=format&fit=crop&w=400&q=80" },
+        { id: 4, name: "Shakar (1 kg)", price: 14500, unit: "1 kg", cat: "Ro'zg'or mollari", img: "https://images.unsplash.com/photo-1581441363689-1f3c3c414635?auto=format&fit=crop&w=400&q=80" },
+        { id: 5, name: "Sut 3.2% (1L)", price: 9500, unit: "1 dona", cat: "Sut va tuxum", img: "https://images.unsplash.com/photo-1550583724-b2692b85b150?auto=format&fit=crop&w=400&q=80" },
+        { id: 6, name: "Bodring (mahalliy)", price: 14000, unit: "1 kg", cat: "Meva-sabzavot", img: "https://images.unsplash.com/photo-1604977042946-1eecc30f269e?auto=format&fit=crop&w=400&q=80" }
+      ];
+
+      let products = defaultProducts;
+      let favorites = [];
+      try {
+        const savedP = localStorage.getItem("mm_products");
+        if (savedP) products = JSON.parse(savedP);
+        const savedF = localStorage.getItem("mm_favs");
+        if (savedF) favorites = JSON.parse(savedF);
+        document.getElementById("tgTokenInput").value = localStorage.getItem("mm_tg_token") || "";
+        document.getElementById("tgChatIdInput").value = localStorage.getItem("mm_tg_chat") || "";
+      } catch(e) {}
+
+      let cart = {};
+      let currentCategory = "Barchasi";
+      let selectedPayment = "Naqd pul";
+      let deliveryFee = 4000;
+      let gpsLink = "";
+
+      function formatSum(num) {
+        return num.toString().replace(/\B(?=(\d{3})+(?!\d))/g, " ") + " UZS";
+      }
+
+      function switchTab(tab) {
+        document.querySelectorAll(".page").forEach(p => p.classList.remove("active"));
+        document.querySelectorAll(".nav-item").forEach(n => n.classList.remove("active"));
+        const targetPage = document.getElementById("page-" + tab);
+        const targetNav = document.getElementById("nav-" + tab);
+        if (targetPage) targetPage.classList.add("active");
+        if (targetNav) targetNav.classList.add("active");
+        document.getElementById("mainHeader").style.display = (tab === "home") ? "block" : "none";
+        if (tab === "cart") renderCartPage();
+        updateCartUI();
+      }
+
+      function renderProducts() {
+        const q = document.getElementById("searchInput").value.toLowerCase();
+        const filtered = products.filter(p => {
+          const matchCat = currentCategory === "Barchasi"
+            ? true
+            : currentCategory === "Sevimlilar"
+              ? favorites.includes(p.id)
+              : p.cat === currentCategory;
+          return matchCat && p.name.toLowerCase().includes(q);
+        });
+
+        const grid = document.getElementById("catalogProductsGrid");
+        grid.innerHTML = filtered.map(p => {
+          const qty = cart[p.id] || 0;
+          const isFav = favorites.includes(p.id) ? "❤️" : "🤍";
+          return `
+            <div class="prod-card">
+              <button type="button" class="fav-btn" data-favid="${p.id}">${isFav}</button>
+              <div>
+                <img class="prod-img" src="${p.img}" alt="${p.name}" />
+                <div class="prod-title">${p.name}</div>
+                <div class="prod-price">${formatSum(p.price)} <span>/ ${p.unit}</span></div>
+              </div>
+              ${qty === 0
+                ? `<button type="button" class="add-btn" data-addid="${p.id}">+ Savatga</button>`
+                : `<div class="qty-box">
+                    <button type="button" class="qty-btn" data-decid="${p.id}">−</button>
+                    <b>${qty}</b>
+                    <button type="button" class="qty-btn" data-incid="${p.id}">+</button>
+                  </div>`
+              }
+            </div>
+          `;
+        }).join("");
+        updateCartUI();
+      }
+
+      // Event Delegation for dynamic product buttons
+      document.getElementById("catalogProductsGrid").addEventListener("click", function(e) {
+        const favId = e.target.getAttribute("data-favid");
+        const addId = e.target.getAttribute("data-addid");
+        const decId = e.target.getAttribute("data-decid");
+        const incId = e.target.getAttribute("data-incid");
+
+        if (favId) {
+          const id = Number(favId);
+          if (favorites.includes(id)) {
+            favorites = favorites.filter(x => x !== id);
+          } else {
+            favorites.push(id);
+          }
+          try { localStorage.setItem("mm_favs", JSON.stringify(favorites)); } catch(err) {}
+          renderProducts();
+        } else if (addId || incId) {
+          const id = Number(addId || incId);
+          cart[id] = (cart[id] || 0) + 1;
+          renderProducts();
+        } else if (decId) {
+          const id = Number(decId);
+          cart[id] = (cart[id] || 0) - 1;
+          if (cart[id] <= 0) delete cart[id];
+          renderProducts();
+        }
+      });
+
+      function updateCartUI() {
+        let count = 0, sum = 0;
+        for (const [id, qty] of Object.entries(cart)) {
+          const prod = products.find(p => p.id == id);
+          if (prod) { count += qty; sum += prod.price * qty; }
+        }
+        const bar = document.getElementById("floatingCartBar");
+        if (count > 0 && !document.getElementById("page-cart").classList.contains("active")) {
+          bar.style.display = "flex";
+          document.getElementById("cartBarCount").innerText = `🛍 Savat: ${count} ta mahsulot • ${formatSum(sum)}`;
+        } else {
+          bar.style.display = "none";
+        }
+      }
+
+      function renderCartPage() {
+        const list = document.getElementById("cartItemsList");
+        const box = document.getElementById("checkoutBox");
+        const emptyBox = document.getElementById("emptyCartBox");
+        let html = "", sum = 0, count = 0;
+
+        for (const [id, qty] of Object.entries(cart)) {
+          const p = products.find(item => item.id == id);
+          if (!p) continue;
+          sum += p.price * qty;
+          count += qty;
+          html += `
+            <div style="display:flex; justify-content:space-between; align-items:center; padding:8px 0; border-bottom:1px solid var(--border); font-size:13px;">
+              <div>
+                <b>${p.name}</b> <span style="color:var(--muted);">x${qty}</span>
+              </div>
+              <div style="display:flex; align-items:center; gap:8px;">
+                <b>${formatSum(p.price * qty)}</b>
+                <button type="button" data-cdec="${p.id}" style="border:1px solid var(--border); background:var(--bg); width:26px; height:26px; border-radius:6px; font-weight:bold; cursor:pointer;">−</button>
+                <button type="button" data-cinc="${p.id}" style="border:1px solid var(--border); background:var(--bg); width:26px; height:26px; border-radius:6px; font-weight:bold; cursor:pointer;">+</button>
+              </div>
+            </div>
+          `;
+        }
+
+        if (sum === 0) {
+          emptyBox.style.display = "block";
+          box.style.display = "none";
+        } else {
+          emptyBox.style.display = "none";
+          box.style.display = "block";
+          document.getElementById("cartItemsHeader").innerText = `Buyurtma tarkibi (${count} ta mahsulot)`;
+          list.innerHTML = html;
+          document.getElementById("subtotalText").innerText = formatSum(sum);
+          document.getElementById("deliveryFeeText").innerText = deliveryFee === 0 ? "0 UZS (Bepul)" : formatSum(deliveryFee);
+          const total = sum + deliveryFee;
+          document.getElementById("finalTotalText").innerText = formatSum(total);
+          document.getElementById("confirmOrderBtn").innerText = `Buyurtma berish • ${formatSum(total)}`;
+        }
+      }
+
+      document.getElementById("cartItemsList").addEventListener("click", function(e) {
+        const decId = e.target.getAttribute("data-cdec");
+        const incId = e.target.getAttribute("data-cinc");
+        if (decId) {
+          const id = Number(decId);
+          cart[id]--;
+          if (cart[id] <= 0) delete cart[id];
+          renderCartPage();
+          renderProducts();
+        } else if (incId) {
+          const id = Number(incId);
+          cart[id]++;
+          renderCartPage();
+          renderProducts();
+        }
+      });
+
+      // Bottom navigation
+      document.querySelectorAll(".nav-item").forEach(btn => {
+        btn.addEventListener("click", function() {
+          switchTab(this.getAttribute("data-tab"));
+        });
+      });
+
+      // Floating Cart Bar
+      document.getElementById("floatingCartBar").addEventListener("click", function() {
+        switchTab("cart");
+      });
+
+      // Round Categories on Home
+      document.querySelectorAll(".rcat-item").forEach(item => {
+        item.addEventListener("click", function() {
+          currentCategory = this.getAttribute("data-cat");
+          document.querySelectorAll(".f-chip").forEach(b => {
+            b.classList.toggle("active", b.getAttribute("data-fcat") === currentCategory);
+          });
+          renderProducts();
+          switchTab("catalog");
+        });
+      });
+
+      // Stores on Home
+      document.querySelectorAll(".store-row-card").forEach(card => {
+        card.addEventListener("click", function() {
+          document.getElementById("storeHeroTitle").innerText = this.getAttribute("data-title");
+          document.getElementById("storeHeroMeta").innerText = this.getAttribute("data-meta");
+          document.getElementById("storeHeroImg").src = this.getAttribute("data-img");
+          currentCategory = "Barchasi";
+          renderProducts();
+          switchTab("catalog");
+        });
+      });
+
+      document.getElementById("btnAllStores").addEventListener("click", function() {
+        currentCategory = "Barchasi";
+        renderProducts();
+        switchTab("catalog");
+      });
+
+      document.getElementById("btnBackHome").addEventListener("click", () => switchTab("home"));
+      document.getElementById("btnBackCatalog").addEventListener("click", () => switchTab("catalog"));
+
+      document.getElementById("btnHeroFav").addEventListener("click", function() {
+        currentCategory = "Sevimlilar";
+        document.querySelectorAll(".f-chip").forEach(b => b.classList.remove("active"));
+        renderProducts();
+      });
+
+      // Filter chips
+      document.querySelectorAll(".f-chip[data-fcat]").forEach(chip => {
+        chip.addEventListener("click", function() {
+          document.querySelectorAll(".f-chip").forEach(b => b.classList.remove("active"));
+          this.classList.add("active");
+          currentCategory = this.getAttribute("data-fcat");
+          renderProducts();
+        });
+      });
+
+      document.getElementById("btnSortCheap").addEventListener("click", function() {
+        document.querySelectorAll(".f-chip").forEach(b => b.classList.remove("active"));
+        this.classList.add("active");
+        products.sort((a, b) => a.price - b.price);
+        renderProducts();
+      });
+
+      document.getElementById("searchInput").addEventListener("input", function() {
+        renderProducts();
+        if (!document.getElementById("page-catalog").classList.contains("active") && this.value.trim() !== "") {
+          switchTab("catalog");
+        }
+      });
+
+      // Payment cards
+      document.querySelectorAll(".pay-card").forEach(card => {
+        card.addEventListener("click", function() {
+          document.querySelectorAll(".pay-card").forEach(c => c.classList.remove("active"));
+          this.classList.add("active");
+          selectedPayment = this.getAttribute("data-pay");
+        });
+      });
+
+      // Promo code
+      document.getElementById("btnApplyPromo").addEventListener("click", function() {
+        const code = document.getElementById("promoInput").value.trim().toUpperCase();
+        if (code === "MAHALLA" || code === "SOKCHILIK") {
+          deliveryFee = 0;
+          document.getElementById("promoMsg").innerText = "✅ Promo-kod qo'llandi! Yetkazib berish tekin.";
+        } else {
+          deliveryFee = 4000;
+          document.getElementById("promoMsg").innerText = "❌ Noto'g'ri promo-kod (MAHALLA ni sinab ko'ring).";
+        }
+        renderCartPage();
+      });
+
+      // GPS
+      document.getElementById("btnGPS").addEventListener("click", function() {
+        const status = document.getElementById("gpsStatus");
+        if (!navigator.geolocation) {
+          status.innerText = "Telefoningizda GPS mavjud emas.";
+          return;
+        }
+        status.innerText = "⏳ Joylashuv aniqlanmoqda...";
+        navigator.geolocation.getCurrentPosition(
+          (pos) => {
+            const lat = pos.coords.latitude.toFixed(5);
+            const lon = pos.coords.longitude.toFixed(5);
+            gpsLink = `https://maps.google.com/?q=${lat},${lon}`;
+            status.innerText = `✅ GPS lokatsiya biriktirildi (${lat}, ${lon})`;
+          },
+          () => {
+            status.innerText = "⚠️ GPS ruxsati berilmadi, manzil saqlanib qoldi.";
+          }
+        );
+      });
+
+      async function sendOrderToTelegram(text) {
+        let token = "", chatId = "";
+        try {
+          token = localStorage.getItem("mm_tg_token") || "";
+          chatId = localStorage.getItem("mm_tg_chat") || "";
+        } catch(e) {}
+        if (!token || !chatId) return;
+        try {
+          await fetch(`https://api.telegram.org/bot${token}/sendMessage`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ chat_id: chatId, text: text, parse_mode: "HTML" })
+          });
+        } catch (e) {}
+      }
+
+      // Confirm Order
+      document.getElementById("confirmOrderBtn").addEventListener("click", function() {
+        let sum = 0, itemsText = "";
+        for (const [id, qty] of Object.entries(cart)) {
+          const p = products.find(item => item.id == id);
+          if (p) {
+            sum += p.price * qty;
+            itemsText += `• ${p.name} x${qty} = ${formatSum(p.price * qty)}\n`;
+          }
+        }
+        const total = sum + deliveryFee;
+        const addr = document.getElementById("checkoutAddrDisplay").innerText;
+        const phone = document.getElementById("phoneInput").value;
+        const orderNum = Math.floor(2450 + Math.random() * 500);
+
+        document.getElementById("activeOrderNumber").innerText = `Buyurtma #${orderNum}`;
+        document.getElementById("activeOrderDetails").innerText = `To'lov: ${selectedPayment} • ${addr}`;
+        document.getElementById("activeOrderTotal").innerText = formatSum(total);
+        document.getElementById("liveOrderStatus").innerText = "Kuryer yo'lda • 18 daqiqa qoldi";
+
+        const tgMessage = `🛍 <b>Yangi buyurtma #${orderNum}</b>\n\n📍 <b>Manzil:</b> ${addr}\n📞 <b>Telefon:</b> ${phone}\n💳 <b>To'lov:</b> ${selectedPayment}\n${gpsLink ? `🗺 <b>Xarita:</b> ${gpsLink}\n` : ""}\n<b>Mahsulotlar:</b>\n${itemsText}\n💰 <b>Jami:</b> ${formatSum(total)}`;
+        sendOrderToTelegram(tgMessage);
+
+        cart = {};
+        renderProducts();
+        renderCartPage();
+        switchTab("order");
+      });
+
+      // Courier chat & Rating
+      document.getElementById("btnCourierChat").addEventListener("click", function() {
+        const msg = prompt("Kuryer Muhammadali R. ga xabar yozing:");
+        if (msg && msg.trim() !== "") {
+          alert("✅ Xabar kuryerga yuborildi: " + msg);
+          sendOrderToTelegram(`💬 <b>Mijozdan kuryerga xabar:</b> ${msg}`);
+        }
+      });
+
+      document.querySelectorAll("#starsRow span").forEach(star => {
+        star.addEventListener("click", function() {
+          const val = this.getAttribute("data-star");
+          document.getElementById("ratingResult").innerText = `✅ Rahmat! Siz ${val} yulduz baho qo'ydingiz.`;
+          sendOrderToTelegram(`⭐ <b>Mijoz bahosi:</b> ${val}/5 yulduz!`);
+        });
+      });
+
+      // Location Modal
+      document.getElementById("btnOpenLoc").addEventListener("click", () => {
+        document.getElementById("locationModal").classList.add("open");
+      });
+      document.getElementById("btnProfEditLoc").addEventListener("click", () => {
+        document.getElementById("locationModal").classList.add("open");
+      });
+      document.getElementById("btnSaveLocation").addEventListener("click", function() {
+        const tuman = document.getElementById("tumanSelect").value;
+        const tumanShort = tuman.replace(" tumani", "").replace(" shahri", "");
+        const mahalla = document.getElementById("mahallaSelect").value;
+        const street = document.getElementById("streetInput").value;
+        document.getElementById("currentLocationText").innerText = `${tumanShort}, ${mahalla}`;
+        document.getElementById("bannerMahallaTitle").innerHTML = `${mahalla} uchun<br>25 daqiqada yetkazish!`;
+        document.getElementById("localStoresHeading").innerText = `${mahalla.replace(" MFY", "")}dagi do'konlar`;
+        document.getElementById("checkoutAddrDisplay").innerText = `${tuman}, ${mahalla}, ${street}`;
+        document.getElementById("profLocationDisplay").innerText = `${tuman}, ${mahalla}, ${street}`;
+        document.getElementById("locationModal").classList.remove("open");
+      });
+
+      // Admin Panel
+      document.getElementById("btnUnlockAdmin").addEventListener("click", function() {
+        if (document.getElementById("adminPinInput").value === "1111") {
+          document.getElementById("adminLockBox").style.display = "none";
+          document.getElementById("adminPanelContent").style.display = "block";
+        } else {
+          alert("Noto'g'ri PIN-kod! Standart kod: 1111");
+        }
+      });
+
+      document.getElementById("btnAddProd").addEventListener("click", function() {
+        const name = document.getElementById("newProdName").value.trim();
+        const price = parseInt(document.getElementById("newProdPrice").value);
+        const cat = document.getElementById("newProdCat").value;
+        if (!name || !price) return alert("Nom va narxni kiriting!");
+        products.unshift({
+          id: Date.now(),
+          name: name,
+          price: price,
+          unit: "1 dona",
+          cat: cat,
+          img: "https://images.unsplash.com/photo-1542838132-92c53300491e?auto=format&fit=crop&w=400&q=80"
+        });
+        try { localStorage.setItem("mm_products", JSON.stringify(products)); } catch(e) {}
+        document.getElementById("newProdName").value = "";
+        document.getElementById("newProdPrice").value = "";
+        renderProducts();
+        alert("✅ Mahsulot do'konga qo'shildi!");
+      });
+
+      document.getElementById("btnStatusPrep").addEventListener("click", function() {
+        document.getElementById("liveOrderStatus").innerText = "👨‍🍳 Do'kon buyurtmani tayyorlamoqda";
+        switchTab("order");
+      });
+
+      document.getElementById("btnStatusDone").addEventListener("click", function() {
+        document.getElementById("liveOrderStatus").innerText = "✅ Buyurtma yetkazib berildi!";
+        switchTab("order");
+      });
+
+      document.getElementById("btnSaveTg").addEventListener("click", function() {
+        try {
+          localStorage.setItem("mm_tg_token", document.getElementById("tgTokenInput").value.trim());
+          localStorage.setItem("mm_tg_chat", document.getElementById("tgChatIdInput").value.trim());
+        } catch(e) {}
+        alert("✅ Telegram sozlamalari saqlandi!");
+      });
+
+      renderProducts();
+    });
+  </script>
+</body>
+</html>
