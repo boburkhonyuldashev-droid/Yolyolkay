@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Mahalla Market</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { background: #f3f6f4; color: #1b2420; padding-bottom: 85px; }
+    .header { background: #fff; padding: 14px 16px; position: sticky; top: 0; z-index: 20; box-shadow: 0 2px 10px rgba(0,0,0,0.04); display: flex; justify-content: space-between; align-items: center; }
+    .brand { font-size: 19px; font-weight: 800; color: #1b8a5a; display: flex; align-items: center; gap: 6px; }
+    .loc-btn { background: #eaf6f0; color: #1b8a5a; border: none; padding: 6px 10px; border-radius: 10px; font-size: 12px; font-weight: 600; cursor: pointer; }
+    .container { padding: 14px; max-width: 520px; margin: 0 auto; }
+    .card { background: #fff; border-radius: 16px; padding: 14px; margin-bottom: 12px; box-shadow: 0 2px 8px rgba(0,0,0,0.03); }
+    .banner { background: linear-gradient(135deg, #1b8a5a, #146b45); color: #fff; border-radius: 18px; padding: 18px; margin-bottom: 14px; }
+    .banner h2 { font-size: 18px; margin-bottom: 6px; }
+    .banner p { font-size: 13px; opacity: 0.92; }
+    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .product-card { background: #fff; border-radius: 16px; padding: 12px; text-align: center; box-shadow: 0 2px 8px rgba(0,0,0,0.03); display: flex; flex-direction: column; justify-content: space-between; }
+    .p-icon { font-size: 40px; margin: 6px 0; }
+    .p-name { font-weight: 700; font-size: 14px; margin-bottom: 4px; }
+    .p-meta { font-size: 12px; color: #6e7b75; margin-bottom: 10px; }
+    .btn { background: #1b8a5a; color: #fff; border: none; border-radius: 12px; padding: 11px 14px; font-weight: 700; font-size: 14px; cursor: pointer; width: 100%; }
+    .btn:active { opacity: 0.85; }
+    .btn-outline { background: #eaf6f0; color: #1b8a5a; }
+    .btn-danger { background: #feeceb; color: #d93025; }
+    .qty-row { display: flex; align-items: center; justify-content: space-between; background: #eaf6f0; border-radius: 12px; padding: 4px 8px; }
+    .qty-btn { background: #1b8a5a; color: #fff; border: none; width: 28px; height: 28px; border-radius: 8px; font-size: 16px; font-weight: bold; cursor: pointer; }
+    .input, select { width: 100%; padding: 12px; border-radius: 12px; border: 1px solid #dce3df; margin-top: 6px; margin-bottom: 12px; font-size: 14px; background: #fff; }
+    label { font-size: 12px; font-weight: 700; color: #4b5751; }
+    .nav { position: fixed; bottom: 0; left: 0; right: 0; background: #fff; display: flex; justify-content: space-around; padding: 8px 4px; border-top: 1px solid #e6ece8; z-index: 30; }
+    .nav-item { background: none; border: none; color: #7a8680; font-size: 11px; font-weight: 600; display: flex; flex-direction: column; align-items: center; gap: 3px; cursor: pointer; position: relative; }
+    .nav-item.active { color: #1b8a5a; }
+    .badge { position: absolute; top: -4px; right: -8px; background: #ff6b00; color: #fff; font-size: 10px; padding: 2px 6px; border-radius: 10px; }
+    .hidden { display: none !important; }
+    .tab-bar { display: flex; gap: 6px; margin-bottom: 12px; }
+    .tab { flex: 1; padding: 9px; border-radius: 10px; border: none; background: #e6ece8; font-weight: 700; font-size: 12px; cursor: pointer; }
+    .tab.active { background: #1b8a5a; color: #fff; }
+    .status-pill { display: inline-block; padding: 4px 10px; border-radius: 20px; font-size: 11px; font-weight: 700; background: #fff3e6; color: #e06500; }
+  </style>
+</head>
+<body>
+
+  <div class="header">
+    <div class="brand">🛍 Mahalla Market</div>
+    <button class="loc-btn" onclick="openLocationModal()">📍 <span id="headerLoc">So'kchilik MFY</span></button>
+  </div>
+
+  <!-- 1. MANZIL VA SOZLAMALAR OYNASI -->
+  <div id="locationScreen" class="container">
+    <div class="card">
+      <h3 style="margin-bottom:4px;">Manzilingizni kiriting</h3>
+      <p style="font-size:12px;color:#6e7b75;margin-bottom:14px;">Mahallangizdagi do'konlarni topish uchun</p>
+
+      <label>Viloyat</label>
+      <select id="viloyatSelect">
+        <option value="Farg'ona viloyati">Farg'ona viloyati</option>
+      </select>
+
+      <label>Tuman / Shahar</label>
+      <select id="tumanSelect">
+        <option value="Toshloq tumani">Toshloq tumani</option>
+        <option value="Marg'ilon shahri">Marg'ilon shahri</option>
+      </select>
+
+      <label>Mahalla (MFY)</label>
+      <select id="mahallaSelect">
+        <option value="So'kchilik MFY">So'kchilik MFY</option>
+        <option value="Yangi hayot MFY">Yangi hayot MFY</option>
+        <option value="Do'stlik MFY">Do'stlik MFY</option>
+        <option value="Toshloq markazi MFY">Toshloq markazi MFY</option>
+      </select>
+
+      <label>Ko'cha va uy raqami</label>
+      <input id="streetInput" class="input" value="Mustaqillik ko'chasi, 14-uy" />
+
+      <label>Telefon raqamingiz</label>
+      <input id="phoneInput" class="input" value="+998 90 123-45-67" />
+
+      <button class="btn" onclick="saveLocation()">Saqlash va davom etish</button>
+    </div>
+  </div>
+
+  <!-- 2. ASOSIY KATALOG VA DO'KONLAR -->
+  <div id="homeScreen" class="container hidden">
+    <div class="banner">
+      <h2 id="bannerTitle">So'kchilik MFY uchun 25 daqiqada yetkazish!</h2>
+      <p>Mahallangiz do'konlaridan yangi va arzon mahsulotlar</p>
+    </div>
+
+    <div class="card" style="display:flex;justify-content:space-between;align-items:center;">
+      <div>
+        <div style="font-weight:800;font-size:15px;">🏪 So'kchilik Baraka Do'koni</div>
+        <div style="font-size:12px;color:#6e7b75;">⭐ 4.9 • 20-25 daqiqa • Masofa: 1.2 km</div>
+      </div>
+      <a href="tel:+998901234567" class="btn btn-outline" style="width:auto;text-decoration:none;font-size:12px;">📞 Qo'ng'iroq</a>
+    </div>
+
+    <h4 style="margin:12px 0 8px;">Mahsulotlar katalogi</h4>
+    <div id="productGrid" class="grid"></div>
+  </div>
+
+  <!-- 3. SAVAT VA BUYURTMA BERISH -->
+  <div id="cartScreen" class="container hidden">
+    <div class="card">
+      <h3 style="margin-bottom:10px;">🛒 Savatingiz</h3>
+      <div id="cartItems"></div>
+    </div>
+
+    <div id="checkoutCard" class="card hidden">
+      <label>Yetkazib berish manzili</label>
+      <div id="checkoutAddress" style="font-size:13px;font-weight:600;margin:6px 0 12px;"></div>
+
+      <label>Do'konga izoh</label>
+      <input id="orderNote" class="input" placeholder="Masalan: Non issiq bo'lsin" />
+
+      <label>To'lov usuli</label>
+      <select id="paymentMethod">
+        <option value="Naqd pul">💵 Naqd pul (kuryerga)</option>
+        <option value="Click">💳 Click</option>
+        <option value="Payme">💳 Payme</option>
+      </select>
+
+      <div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:6px;">
+        <span>Yetkazib berish (3 kmgacha):</span>
+        <b>4 000 UZS</b>
+      </div>
+      <div style="display:flex;justify-content:space-between;font-size:16px;font-weight:800;margin-bottom:14px;">
+        <span>Jami to'lov:</span>
+        <span id="totalAmount">0 UZS</span>
+      </div>
+
+      <button class="btn" onclick="placeOrder()">✅ Buyurtma berish</button>
+    </div>
+  </div>
+
+  <!-- 4. BUYURTMA HOLATI VA PROFIL / SOTUVCHI / KURYER -->
+  <div id="ordersScreen" class="container hidden">
+    <div class="tab-bar">
+      <button class="tab active" onclick="switchRole('mijoz', this)">👤 Mijoz</button>
+      <button class="tab" onclick="switchRole('dokon', this)">🏪 Do'kon egasi</button>
+      <button class="tab" onclick="switchRole('kuryer', this)">🛵 Kuryer</button>
+    </div>
+
+    <div id="roleOrdersList"></div>
+
+    <div id="sellerAddBox" class="card hidden">
+      <h4 style="margin-bottom:8px;">+ Yangi mahsulot qo'shish</h4>
+      <input id="newProdName" class="input" placeholder="Mahsulot nomi (masalan: Patir non)" />
+      <input id="newProdPrice" class="input" type="number" placeholder="Narxi so'mda (masalan: 5000)" />
+      <input id="newProdIcon" class="input" placeholder="Emoji belgi (masalan: 🫓)" value="🫓" />
+      <button class="btn" onclick="addNewProduct()">Mahsulotni do'konga qo'shish</button>
+    </div>
+
+    <div class="card">
+      <h4 style="margin-bottom:6px;">⚙️ Telegram Bot Xabarnoma Sozlamasi</h4>
+      <p style="font-size:12px;color:#6e7b75;margin-bottom:8px;">Buyurtmalar Telegram guruhingizga avtomatik borishi uchun Bot Token va Chat ID kiriting:</p>
+      <input id="botTokenInput" class="input" placeholder="Bot Token (123456:ABC...)" />
+      <input id="chatIdInput" class="input" placeholder="Telegram Chat ID (-100...)" />
+      <button class="btn btn-outline" onclick="saveBotConfig()">Sozlamani saqlash</button>
+    </div>
+  </div>
+
+  <!-- PASTKI NAVIGATSIYA -->
+  <div class="nav">
+    <button class="nav-item active" onclick="showTab('homeScreen', this)">🏠<span>Asosiy</span></button>
+    <button class="nav-item" onclick="showTab('cartScreen', this)">🛒<span>Savat</span><span id="cartBadge" class="badge hidden">0</span></button>
+    <button class="nav-item" onclick="showTab('ordersScreen', this)">📦<span>Buyurtmalar</span></button>
+    <button class="nav-item" onclick="openLocationModal()">📍<span>Manzil</span></button>
+  </div>
+
+  <script>
+    let products = JSON.parse(localStorage.getItem('mm_products')) || [
+      { id: 1, name: "Tandir non (issiq)", price: 3500, unit: "1 dona", icon: "🥖" },
+      { id: 2, name: "Marg'ilon pomidori", price: 16000, unit: "1 kg", icon: "🍅" },
+      { id: 3, name: "Sut 3.2% (1L)", price: 9500, unit: "1 dona", icon: "🥛" },
+      { id: 4, name: "Paxta yog'i (1L)", price: 19000, unit: "1 dona", icon: "🌻" },
+      { id: 5, name: "Bodring (mahalliy)", price: 14000, unit: "1 kg", icon: "🥒" },
+      { id: 6, name: "Shakar (1 kg)", price: 14500, unit: "1 kg", icon: "🍚" }
+    ];
+    let cart = {};
+    let orders = JSON.parse(localStorage.getItem('mm_orders')) || [];
+    let currentRole = 'mijoz';
+
+    function saveLocation() {
+      const loc = {
+        viloyat: document.getElementById('viloyatSelect').value,
+        tuman: document.getElementById('tumanSelect').value,
+        mahalla: document.getElementById('mahallaSelect').value,
+        street: document.getElementById('streetInput').value,
+        phone: document.getElementById('phoneInput').value
+      };
+      localStorage.setItem('mm_loc', JSON.stringify(loc));
+      applyLocation(loc);
+      showTab('homeScreen', document.querySelectorAll('.nav-item')[0]);
+    }
+
+    function applyLocation(loc) {
+      document.getElementById('headerLoc').innerText = loc.mahalla;
+      document.getElementById('bannerTitle').innerText = `${loc.mahalla} uchun 25 daqiqada yetkazish!`;
+      document.getElementById('checkoutAddress').innerText = `${loc.viloyat}, ${loc.tuman}, ${loc.mahalla}, ${loc.street} (${loc.phone})`;
+    }
+
+    function openLocationModal() {
+      document.querySelectorAll('.container').forEach(el => el.classList.add('hidden'));
+      document.getElementById('locationScreen').classList.remove('hidden');
+    }
+
+    function showTab(screenId, btn) {
+      document.querySelectorAll('.container').forEach(el => el.classList.add('hidden'));
+      document.getElementById(screenId).classList.remove('hidden');
+      document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('active'));
+      if (btn) btn.classList.add('active');
+      if (screenId === 'cartScreen') renderCart();
+      if (screenId === 'ordersScreen') renderOrders();
+    }
+
+    function renderProducts() {
+      const grid = document.getElementById('productGrid');
+      grid.innerHTML = products.map(p => {
+        const qty = cart[p.id] || 0;
+        return `
+          <div class="product-card">
+            <div class="p-icon">${p.icon}</div>
+            <div class="p-name">${p.name}</div>
+            <div class="p-meta">${p.price.toLocaleString()} UZS • ${p.unit}</div>
+            ${qty === 0
+              ? `<button class="btn" onclick="updateCart(${p.id}, 1)">+ Savatga</button>`
+              : `<div class="qty-row">
+                  <button class="qty-btn" onclick="updateCart(${p.id}, -1)">-</button>
+                  <b>${qty}</b>
+                  <button class="qty-btn" onclick="updateCart(${p.id}, 1)">+</button>
+                </div>`
+            }
+          </div>
+        `;
+      }).join('');
+    }
+
+    function updateCart(id, delta) {
+      cart[id] = (cart[id] || 0) + delta;
+      if (cart[id] <= 0) delete cart[id];
+      const totalCount = Object.values(cart).reduce((a, b) => a + b, 0);
+      const badge = document.getElementById('cartBadge');
+      badge.innerText = totalCount;
+      badge.classList.toggle('hidden', totalCount === 0);
+      renderProducts();
+      renderCart();
+    }
+
+    function renderCart() {
+      const list = document.getElementById('cartItems');
+      const checkout = document.getElementById('checkoutCard');
+      const ids = Object.keys(cart);
+      if (ids.length === 0) {
+        list.innerHTML = `<p style="color:#6e7b75;font-size:13px;">Savatingiz hozircha bo'sh. Asosiy sahifadan mahsulot qo'shing.</p>`;
+        checkout.classList.add('hidden');
+        return;
+      }
+      let subtotal = 0;
+      list.innerHTML = ids.map(id => {
+        const p = products.find(x => x.id == id);
+        const sum = p.price * cart[id];
+        subtotal += sum;
+        return `<div style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid #f0f3f1;">
+          <span>${p.icon} ${p.name} x${cart[id]}</span>
+          <b>${sum.toLocaleString()} UZS</b>
+        </div>`;
+      }).join('');
+      document.getElementById('totalAmount').innerText = `${(subtotal + 4000).toLocaleString()} UZS`;
+      checkout.classList.remove('hidden');
+    }
+
+    async function placeOrder() {
+      const loc = JSON.parse(localStorage.getItem('mm_loc'));
+      const ids = Object.keys(cart);
+      let subtotal = 0;
+      const itemsText = ids.map(id => {
+        const p = products.find(x => x.id == id);
+        subtotal += p.price * cart[id];
+        return `${p.name} x${cart[id]}`;
+      }).join(', ');
+
+      const newOrder = {
+        id: Math.floor(1000 + Math.random() * 9000),
+        items: itemsText,
+        total: subtotal + 4000,
+        address: `${loc.tuman}, ${loc.mahalla}, ${loc.street}`,
+        phone: loc.phone,
+        note: document.getElementById('orderNote').value || "Yo'q",
+        payment: document.getElementById('paymentMethod').value,
+        status: "Yangi buyurtma"
+      };
+
+      orders.unshift(newOrder);
+      localStorage.setItem('mm_orders', JSON.stringify(orders));
+
+      const token = localStorage.getItem('mm_bot_token');
+      const chatId = localStorage.getItem('mm_chat_id');
+      if (token && chatId) {
+        const msg = `🛍 YANGI BUYURTMA #${newOrder.id}\n📍 Manzil: ${newOrder.address}\n📞 Tel: ${newOrder.phone}\n🛒 Mahsulotlar: ${newOrder.items}\n💬 Izoh: ${newOrder.note}\n💳 To'lov: ${newOrder.payment}\n💰 Jami: ${newOrder.total.toLocaleString()} UZS`;
+        fetch(`https://api.telegram.org/bot${token}/sendMessage?chat_id=${chatId}&text=${encodeURIComponent(msg)}`).catch(()=>{});
+      }
+
+      cart = {};
+      document.getElementById('cartBadge').classList.add('hidden');
+      renderProducts();
+      alert(`✅ Buyurtma #${newOrder.id} qabul qilindi! Kuryer 20-25 daqiqada yetib boradi.`);
+      showTab('ordersScreen', document.querySelectorAll('.nav-item')[2]);
+    }
+
+    function switchRole(role, btn) {
+      currentRole = role;
+      document.querySelectorAll('.tab').forEach(el => el.classList.remove('active'));
+      btn.classList.add('active');
+      document.getElementById('sellerAddBox').classList.toggle('hidden', role !== 'dokon');
+      renderOrders();
+    }
+
+    function updateOrderStatus(orderId, nextStatus) {
+      const ord = orders.find(o => o.id === orderId);
+      if (ord) ord.status = nextStatus;
+      localStorage.setItem('mm_orders', JSON.stringify(orders));
+      renderOrders();
+    }
+
+    function renderOrders() {
+      const box = document.getElementById('roleOrdersList');
+      if (orders.length === 0) {
+        box.innerHTML = `<div class="card"><p style="font-size:13px;color:#6e7b75;">Hozircha buyurtmalar yo'q.</p></div>`;
+        return;
+      }
+      box.innerHTML = orders.map(o => `
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;margin-bottom:6px;">
+            <b>Buyurtma #${o.id}</b>
+            <span class="status-pill">${o.status}</span>
+          </div>
+          <div style="font-size:13px;margin-bottom:4px;">🛒 ${o.items}</div>
+          <div style="font-size:12px;color:#6e7b75;margin-bottom:4px;">📍 ${o.address} • ${o.phone}</div>
+          <div style="font-size:13px;font-weight:700;margin-bottom:10px;">💰 ${o.total.toLocaleString()} UZS (${o.payment})</div>
+          ${currentRole === 'dokon' ? `
+            <div style="display:flex;gap:8px;">
+              <button class="btn" onclick="updateOrderStatus(${o.id}, 'Tayyorlanmoqda')">Qabul qilish</button>
+              <button class="btn btn-outline" onclick="updateOrderStatus(${o.id}, 'Kuryerga berildi')">Kuryerga berish</button>
+            </div>
+          ` : ''}
+          ${currentRole === 'kuryer' ? `
+            <div style="display:flex;gap:8px;">
+              <a href="tel:${o.phone}" class="btn btn-outline" style="text-align:center;text-decoration:none;">📞 Mijozga tel</a>
+              <button class="btn" onclick="updateOrderStatus(${o.id}, 'Yetkazib berildi ✅')">Yetkazildi</button>
+            </div>
+          ` : ''}
+        </div>
+      `).join('');
+    }
+
+    function addNewProduct() {
+      const name = document.getElementById('newProdName').value;
+      const price = parseInt(document.getElementById('newProdPrice').value);
+      const icon = document.getElementById('newProdIcon').value || "📦";
+      if (!name || !price) return alert("Nom va narxni kiriting!");
+      products.push({ id: Date.now(), name, price, unit: "1 dona", icon });
+      localStorage.setItem('mm_products', JSON.stringify(products));
+      document.getElementById('newProdName').value = "";
+      document.getElementById('newProdPrice').value = "";
+      renderProducts();
+      alert("✅ Yangi mahsulot do'konga qo'shildi!");
+    }
+
+    function saveBotConfig() {
+      localStorage.setItem('mm_bot_token', document.getElementById('botTokenInput').value.trim());
+      localStorage.setItem('mm_chat_id', document.getElementById('chatIdInput').value.trim());
+      alert("✅ Telegram xabarnoma sozlamalari saqlandi!");
+    }
+
+    window.onload = () => {
+      document.getElementById('botTokenInput').value = localStorage.getItem('mm_bot_token') || '';
+      document.getElementById('chatIdInput').value = localStorage.getItem('mm_chat_id') || '';
+      const savedLoc = JSON.parse(localStorage.getItem('mm_loc'));
+      renderProducts();
+      if (savedLoc) {
+        applyLocation(savedLoc);
+        showTab('homeScreen', document.querySelectorAll('.nav-item')[0]);
+      }
+    };
+  </script>
+</body>
+</html>
